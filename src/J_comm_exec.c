@@ -27,6 +27,13 @@ void BuildCommDest(FluidPatch *fluid, int *fieldtype, int nvar)
           JSINPUT(fluid->Energy);
           JSOUTPUT(fluid->Energy);
         }
+#ifdef PASSIVE_TRACER
+        else if (field == _Tracer_)
+        {
+          JSINPUT(fluid->Tracer);
+          JSOUTPUT(fluid->Tracer);
+        }
+#endif
 #ifdef X
         else if (field == _Vx_)
         {
@@ -201,11 +208,7 @@ void ExecCommFlux(long levsrc)
   long levdest;
   MPI_Status stat;
   levdest = levsrc - 1;
-  nvar = 1 + 2 * NDIM; /* Mass + Momentum flux*/
-  /* Two momenta flavors per direction (plus and minus) */
-#ifdef ADIABATIC
-  nvar += 1; /* Energy flux */
-#endif
+  nvar = NFACE_FLUXES;
   //printf("Executing Flux comms\n");
   com = ComListFlux;
   while (com != NULL)

@@ -20,14 +20,11 @@ void Comm_Alloc (jCommunicator *start) {
 	                  sizep *= (com->imax_dest[i]-com->imin_dest[i])+1;
                   }
                   com->size = size;
-                  nvar = 2+NDIM;
+                  nvar = 2 + NDIM + NTRACER;
                   /* Energy needs to be allocated even in the isothermal
 	            case for the first communication */
                   if (com->type == FLUX){
-	                  nvar = 1+2*NDIM; // <== Density and +/- momenta fluxes
-#ifdef ADIABATIC
-	                  nvar++; // <== Energy
-#endif
+	                  nvar = NFACE_FLUXES;
                   }
                   com->buffer = prs_malloc (nvar*size*sizeof(real));
       

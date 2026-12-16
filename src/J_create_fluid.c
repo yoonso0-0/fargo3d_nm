@@ -158,7 +158,7 @@ FluidPatch *CreateFluidPatch(tGrid_CPU *desc, char *name, int fluidtype)
     Maxsize2D_cpu = Size2D;
     printf("Maxsize2D_cpu = %d\n", Maxsize2D_cpu);
   }
-  nvar = 2 + (2*NDIM); //Density,Energy,Velocity,V_temp
+  nvar = 2 + 2*NDIM + NTRACER;
   StartField = prs_malloc(sizeof(real) * (Size * nvar));
   /* Global contiguous allocation */
   patch->StartField = StartField;
@@ -170,6 +170,10 @@ FluidPatch *CreateFluidPatch(tGrid_CPU *desc, char *name, int fluidtype)
 
   patch->Ptr[_Density_] = Density->Field;
   patch->Ptr[_Energy_] = Energy->Field;
+#ifdef PASSIVE_TRACER
+  patch->Tracer = CreateScalarField(desc, "tracer", StartField + (nvar-1)*Size);
+  patch->Ptr[_Tracer_] = patch->Tracer->Field;
+#endif
 #ifdef X
   patch->Ptr[_Vx_] = Velocity->Field[_X_];
   patch->Ptr[_Vx_temp_] = V_temp->Field[_X_];
@@ -186,6 +190,9 @@ FluidPatch *CreateFluidPatch(tGrid_CPU *desc, char *name, int fluidtype)
 #ifdef GPU
   patch->Ptr_gpu[_Density_] = make_cudaPitchedPtr(Density->Field_gpu, Density->pitch, size[0], size[1]);
   patch->Ptr_gpu[_Energy_] = make_cudaPitchedPtr(Energy->Field_gpu, Density->pitch, size[0], size[1]);
+#ifdef PASSIVE_TRACER
+  patch->Ptr_gpu[_Tracer_] = make_cudaPitchedPtr(patch->Tracer->Field_gpu, patch->Tracer->pitch, size[0], size[1]);
+#endif
 #ifdef X
   patch->Ptr_gpu[_Vx_] = make_cudaPitchedPtr(Velocity->Field_gpu[_X_], Density->pitch, size[0], size[1]);
   patch->Ptr_gpu[_Vx_temp_] = make_cudaPitchedPtr(V_temp->Field_gpu[_X_], Density->pitch, size[0], size[1]);
@@ -235,10 +242,7 @@ FluidPatch *CreateFluidPatch(tGrid_CPU *desc, char *name, int fluidtype)
 #endif
 #endif
 
-  nvar = 1 + 2 * NDIM; //Density and 2 flavors of momenta
-#ifdef ADIABATIC
-  nvar++; //Energy flux
-#endif
+  nvar = NFACE_FLUXES;
   for (dim = 0; dim < 3; dim++)
   { // 3, not NDIM
     dimp1 = (dim == 0);
@@ -273,6 +277,9 @@ void FreeFluidPatch(FluidPatch *patch)
   free(patch->Name);
   FreeScalarField(patch->Density);
   FreeScalarField(patch->Energy);
+#ifdef PASSIVE_TRACER
+  FreeScalarField(patch->Tracer);
+#endif
   FreeVectorField(patch->Velocity);
   FreeVectorField(patch->V_temp);
   free(patch->StartField);
@@ -292,6 +299,9 @@ void ResetPatch(FluidPatch *patch)
     Size *= patch->desc->gncell[i];
   for (i = 0; i < Size * nb; i++)
     patch->Density->Field[i] = 0.0;
+#ifdef PASSIVE_TRACER
+  memset(patch->Tracer->Field, 0, Size*sizeof(real));
+#endif
   /* The above '2+NDIM'/'3+NDIM' is because all fields are contiguous in memory
      and 'Density' is the first one */
 }

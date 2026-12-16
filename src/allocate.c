@@ -88,6 +88,10 @@ Fluid *CreateFluid(char *name, int fluidtype) {
   
   sprintf(fieldname,"%s%s",name,"dens");
   f->Density = CreateFieldEmpty(fieldname);
+#ifdef PASSIVE_TRACER
+  sprintf(fieldname,"%s%s",name,"tracer");
+  f->Tracer = CreateFieldEmpty(fieldname);
+#endif
   sprintf(fieldname,"%s%s",name,"energy");
   f->Energy  = CreateFieldEmpty(fieldname);  
   f->VxMed = NULL;

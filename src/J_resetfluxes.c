@@ -6,10 +6,7 @@ void ResetFluxesLevel_cpu(int lev)
   tGrid_CPU *item;
   FluidPatch *fluid;
   item = Grid_CPU_list;
-  nvar = 1 + 2 * NDIM;
-#ifdef ADIABATIC
-  nvar++;
-#endif
+  nvar = NFACE_FLUXES;
   do
   {
     if (item->cpu == CPU_Rank)
@@ -43,10 +40,7 @@ void ResetFluxesLevel_gpu(int lev)
   tGrid_CPU *item;
   FluidPatch *fluid;
   item = Grid_CPU_list;
-  nvar = 1 + 2 * NDIM;
-#ifdef ADIABATIC
-  nvar++;
-#endif
+  nvar = NFACE_FLUXES;
   do
   {
     if (item->cpu == CPU_Rank)

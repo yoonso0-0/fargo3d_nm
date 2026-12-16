@@ -47,6 +47,8 @@ void TransportZ(Field *Q, Field *Qs, real dt) {
   FARGO_SAFE(Update_b_Z (Q, Flux));
 }
 
+// Transport rho*C before Density in each sweep so DivideByRho reconstructs
+// the pre-sweep mass fraction and the tracer uses the same mass flux as gas.
 void X_advection (Field *Vx_t, real dt) {
   FluxIndex = 0;
 #ifdef X
@@ -64,6 +66,9 @@ void X_advection (Field *Vx_t, real dt) {
 #endif
 #ifdef ADIABATIC
   if (Fluidtype == GAS) TransportX(Energy, Qs, Vx_t, dt);
+#endif
+#ifdef PASSIVE_TRACER
+  TransportX(Tracer, Qs, Vx_t, dt);
 #endif
   TransportX(Density, DensStar, Vx_t, dt);
 }
@@ -103,6 +108,9 @@ void transport(real dt){
 #ifdef ADIABATIC
   if (Fluidtype == GAS) TransportZ(Energy, Qs, dt);
 #endif
+#ifdef PASSIVE_TRACER
+  TransportZ(Tracer, Qs, dt);
+#endif
   TransportZ(Density,DensStar, dt);
 #endif
 
@@ -124,6 +132,9 @@ void transport(real dt){
 #endif
 #ifdef ADIABATIC
   if (Fluidtype == GAS)  TransportY(Energy, Qs, dt);
+#endif
+#ifdef PASSIVE_TRACER
+  TransportY(Tracer, Qs, dt);
 #endif
   TransportY(Density, DensStar, dt);
 #endif
@@ -156,6 +167,9 @@ void transport(real dt){
 #endif
 #ifdef ADIABATIC
     if (Fluidtype == GAS) AdvectSHIFT(Energy, Nshift);
+#endif
+#ifdef PASSIVE_TRACER
+    AdvectSHIFT(Tracer, Nshift);
 #endif
     AdvectSHIFT(Density, Nshift);
   }

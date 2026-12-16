@@ -11,13 +11,10 @@ void JCommunicatorGPU(jCommunicator *comm)
   size_t pitch;
   struct cudaPitchedPtr buffer;
   struct cudaExtent extent;
-  int nvar = 2 + NDIM;
+  int nvar = 2 + NDIM + NTRACER;
   if (comm->type == FLUX)
   {
-    nvar = 1 + 2 * NDIM;
-#ifdef ADIABATIC
-    nvar++;
-#endif
+    nvar = NFACE_FLUXES;
   }
   int xminsrc = comm->imin_src[0];
   int yminsrc = comm->imin_src[1];
@@ -185,6 +182,9 @@ void FillCommArrays()
   FluidPatch *fluid;
   int fieldtype[20];
   int options = DENS | ENERGY | VX | VY | VZ;
+#ifdef PASSIVE_TRACER
+  options |= TRACER;
+#endif
 
   nvar = BuildFieldType(fieldtype, options);
   while (grid != NULL)
@@ -467,7 +467,7 @@ void ExecCommUpVar_gpu(int level, int nvar, int *fieldtype)
     if (grid->level == level && grid->cpu == CPU_Rank)
     {
       BuildCommSource_gpu(grid->fluid, fieldtype, nvar, 1);
-      UPLIL(grid, nvar);
+      UPLIL(grid, nvar, nvar > 0 && fieldtype[nvar - 1] == _Tracer_);
     }
     grid = grid->next;
   } /*Now all comms with source "grid" have been filled, next step is to communicate them to the pertinent destination grid*/
@@ -525,10 +525,7 @@ void ExecCommDownFlux_gpu(int level)
 {
 #ifdef GPU
   int nvar, fieldtype[20];
-  nvar = 1 + 2 * NDIM; /* Density (or mass flux) + velocities (or momentum flux) */
-#ifdef ADIABATIC
-  nvar += 1; /* Energy flux */
-#endif
+  nvar = NFACE_FLUXES;
   tGrid_CPU *grid;
   grid = Grid_CPU_list;
   FluidPatch *fluid;
@@ -621,6 +618,12 @@ void BuildCommSource_gpu(FluidPatch *fluid, int *fieldtype, int nvar, int cpy)
         {
           JSInput_GPU(fluid->Energy, __LINE__, __FILE__);
         }
+#ifdef PASSIVE_TRACER
+        else if (field == _Tracer_)
+        {
+          JSInput_GPU(fluid->Tracer, __LINE__, __FILE__);
+        }
+#endif
 #ifdef X
         else if (field == _Vx_)
         {
@@ -681,6 +684,13 @@ void BuildCommDest_gpu(FluidPatch *fluid, int *fieldtype, int nvar, int cpy)
           JSInput_GPU(fluid->Energy, __LINE__, __FILE__);
           JSOutput_GPU(fluid->Energy, __LINE__, __FILE__);
         }
+#ifdef PASSIVE_TRACER
+        else if (field == _Tracer_)
+        {
+          JSInput_GPU(fluid->Tracer, __LINE__, __FILE__);
+          JSOutput_GPU(fluid->Tracer, __LINE__, __FILE__);
+        }
+#endif
 #ifdef X
         else if (field == _Vx_)
         {

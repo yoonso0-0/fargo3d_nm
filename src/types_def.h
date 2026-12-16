@@ -40,6 +40,6 @@ struct pair {
 
 enum {_density_, _energy_, _vrad_, _vazimuth_, _vcolatitude_, _other_, _tau_, _erad_, _qp_};
 //
-enum {_Density_, _Energy_, _Vx_, _Vy_, _Vz_, _Vx_temp_, _Vy_temp_, _Vz_temp_,_Label_};
+enum {_Density_, _Energy_, _Vx_, _Vy_, _Vz_, _Vx_temp_, _Vy_temp_, _Vz_temp_,_Label_, _Tracer_};
 ///* Note: if you add additional fields in the above enum, check straight away that 
 //the Ptr[] array of FluidPatch is large enough (see gridtypes.h) */

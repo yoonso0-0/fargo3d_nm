@@ -15,6 +15,9 @@ void prs_error(char *string)
 int PrimitiveVariables()
 {
   int var = DENS;
+#ifdef PASSIVE_TRACER
+  var |= TRACER;
+#endif
 #ifdef ADIABATIC
   var |= ENERGY;
 #endif
@@ -621,6 +624,9 @@ void SelectFluid(int n)
   Fluidtype = Fluids[n]->Fluidtype;
   Density = Fluids[n]->Density;
   Energy = Fluids[n]->Energy;
+#ifdef PASSIVE_TRACER
+  Tracer = Fluids[n]->Tracer;
+#endif
   VxMed = Fluids[n]->VxMed;
 #ifdef X
   Vx = Fluids[n]->Vx;

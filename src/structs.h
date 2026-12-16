@@ -103,6 +103,9 @@ struct fluid {
   struct field2D *VxMed;
   struct field *Density;
   struct field *Energy;
+#ifdef PASSIVE_TRACER
+  struct field *Tracer;  // Conserved tracer mass density (rho C)
+#endif
   struct field *Vx;
   struct field *Vx_temp;
   struct field *Vy;
@@ -519,6 +522,9 @@ struct fluidpatch {
   real *StartField;             /**< Pointer to the beginning of the first array (they are all contiguous in memory) */
   VectorField *Velocity;        /**< Pointer to the velocity field */
   ScalarField *Energy;          /**< Pointer to the volumic energy field */
+#ifdef PASSIVE_TRACER
+  ScalarField *Tracer;
+#endif
   VectorField *V_temp;          /**< Pointer to the pivotal velocity field */        
   real *Ptr[20];  /**< Short cut to fields */
 #ifdef GPU

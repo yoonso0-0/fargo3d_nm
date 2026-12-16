@@ -5,6 +5,8 @@
 
 Density:
 	Staggering: C    
+Tracer:
+	Staggering: C
 Energy:
 	Staggering: C
 EnergyRad:

@@ -18,6 +18,10 @@ void ShearBC (int var) {
   //fractional shifts at inner and outer boundaries
   if (var & DENS)
     FARGO_SAFE(SB_slide (Density));
+#ifdef PASSIVE_TRACER
+  if (var & TRACER)
+    FARGO_SAFE(SB_slide (Tracer));
+#endif
   if (var & VX)
     FARGO_SAFE(SB_slide (Vx));
   if (var & VY)

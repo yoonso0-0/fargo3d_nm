@@ -11,12 +11,12 @@ __device__ real DvanLeer (real slope1, real slope2)
   return (2.*slope1*slope2/(slope1+slope2));
 }
 
-__global__ void kernel_UPLIL (real **source, real *ymin, real *zmin, real OF, struct parms srcParms, real **buffers, struct gpucomm *CommArray, int *centered, int NDIM, int fields){
+__global__ void kernel_UPLIL (real **source, real *ymin, real *zmin, real OF, struct parms srcParms, real **buffers, struct gpucomm *CommArray, int *centered, int NDIM, int fields, int tracerOffset){
 
   int bufferid = blockIdx.x / fields;
   struct gpucomm com = CommArray[bufferid];
   real *buffer = buffers[bufferid];
-  int le = blockIdx.x - fields*bufferid;
+  int le = tracerOffset + blockIdx.x - fields*bufferid;
   int index, pitch, pitchd, stride, strided, size, sized, faceside, facedim;
   int id[3], is[3], icd[3], ics[3], imin[3], dnd[3], dns[3], cornerd[3], corners[3];
   int j, k, h, ms, md, msl;
@@ -72,6 +72,13 @@ __global__ void kernel_UPLIL (real **source, real *ymin, real *zmin, real OF, st
 	    int dx = srcParms.sizex != 1;
 	    srcp = source[le][msl+dx];
 	    srcm = source[le][msl-dx];
+#ifdef PASSIVE_TRACER
+	    if (tracerOffset) {
+	      src /= source[0][msl];
+	      srcp /= source[0][msl+dx];
+	      srcm /= source[0][msl-dx];
+	    }
+#endif
 #ifdef COMMADAPT
 	     if(centered[le*3] == 0){
 	       ymed = 0.5*(ymin[is[1]+j]+ymin[is[1]+j+1]);
@@ -129,6 +136,10 @@ __global__ void kernel_UPLIL (real **source, real *ymin, real *zmin, real OF, st
 #endif
 	}
 	md = id[0]+id[1]*pitchd+id[2]*strided;
+#ifdef PASSIVE_TRACER
+	if (tracerOffset)
+	  s = buffer[md] * fmin(1.0, fmax(0.0, s));
+#endif
 	buffer[md+sized*le] = s;
 	
  }
@@ -246,13 +257,19 @@ __global__ void kernel_DOWNFLUX (real **source, struct parms srcParms, real **bu
 }
 
 extern "C"
-void UPLIL (tGrid_CPU *grid, int fields)
+void UPLIL (tGrid_CPU *grid, int fields, int hasTracer)
 {
- if(grid->src.nbCommsUp !=0){
-   kernel_UPLIL<<<grid->src.nbCommsUp*fields,THREADS>>>(grid->source, grid->Ymin_d, grid->Zmin_d, OMEGAFRAME, grid->gpuparms, grid->src.BuffersUp, grid->src.ParmsUp, grid->centered_gpu, NDIM, fields);
-   //cudaDeviceSynchronize();
- }
-}		
+  if (!grid->src.nbCommsUp) return;
+  // Density is first, tracer last. The second launch in the same stream
+  // can safely read the interpolated density for each tracer ghost.
+  for (int pass = 0; pass <= hasTracer; pass++) {
+    int count = pass ? 1 : fields - hasTracer;
+    int tracerOffset = pass ? fields - 1 : 0;
+    kernel_UPLIL<<<grid->src.nbCommsUp*count,THREADS>>>(
+      grid->source, grid->Ymin_d, grid->Zmin_d, OMEGAFRAME, grid->gpuparms,
+      grid->src.BuffersUp, grid->src.ParmsUp, grid->centered_gpu, NDIM, count, tracerOffset);
+  }
+}
 
 extern "C"
 void DOWNMEAN (tGrid_CPU *grid, int fields)

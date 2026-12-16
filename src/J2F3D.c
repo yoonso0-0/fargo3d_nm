@@ -123,6 +123,9 @@ void Adapt_for_JUPITER(char *filename)
         F3Dfluid = CreateFluid(fluid->Name, fluid->Fluidtype);
         F3Dfluid->Density->field_cpu = fluid->Density->Field;
         F3Dfluid->Energy->field_cpu = fluid->Energy->Field;
+#ifdef PASSIVE_TRACER
+        F3Dfluid->Tracer->field_cpu = fluid->Tracer->Field;
+#endif
         #ifdef X
         F3Dfluid->Vx->field_cpu = fluid->Velocity->Field[_X_];
         F3Dfluid->Vx_temp->field_cpu = fluid->V_temp->Field[_X_];
@@ -172,6 +175,11 @@ void Adapt_for_JUPITER(char *filename)
         F3Dfluid->Energy->field_gpu = fluid->Energy->Field_gpu;
         F3Dfluid->Energy->fresh_cpu = &(fluid->Energy->fresh_cpu);
         F3Dfluid->Energy->fresh_gpu = &(fluid->Energy->fresh_gpu);
+#ifdef PASSIVE_TRACER
+        F3Dfluid->Tracer->field_gpu = fluid->Tracer->Field_gpu;
+        F3Dfluid->Tracer->fresh_cpu = &(fluid->Tracer->fresh_cpu);
+        F3Dfluid->Tracer->fresh_gpu = &(fluid->Tracer->fresh_gpu);
+#endif
         #endif
         item->Fluids[i--] = F3Dfluid;
         F3Dfluid->FluidRank = fluid->FluidRank;

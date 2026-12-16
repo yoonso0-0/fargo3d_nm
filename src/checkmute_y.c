@@ -20,6 +20,9 @@ void CheckMuteY_cpu() {
 #ifdef ADIABATIC
   INPUT(Energy);
 #endif
+#ifdef PASSIVE_TRACER
+  INPUT(Tracer);
+#endif
 #ifdef X
   INPUT(Vx);
 #endif
@@ -37,6 +40,9 @@ void CheckMuteY_cpu() {
   OUTPUT(Density);
 #ifdef ADIABATIC
   OUTPUT(Energy);
+#endif
+#ifdef PASSIVE_TRACER
+  OUTPUT(Tracer);
 #endif
 #ifdef X
   OUTPUT(Vx);
@@ -76,6 +82,9 @@ void CheckMuteY_cpu() {
 #endif
 #ifdef ADIABATIC
   real* energy = Energy->field_cpu;
+#endif
+#ifdef PASSIVE_TRACER
+  real* tracer = Tracer->field_cpu;
 #endif
 #ifdef MHD
   real* bx = Bx->field_cpu;
@@ -124,6 +133,10 @@ void CheckMuteY_cpu() {
 #ifdef ADIABATIC
 	  energy[ll]   = energy[l_act];
 	  energy[l_up] = energy[l_act];
+#endif
+#ifdef PASSIVE_TRACER
+	  tracer[ll]   = tracer[l_act];
+	  tracer[l_up] = tracer[l_act];
 #endif
 #ifdef MHD
 	  bx[ll]     = bx[l_act];

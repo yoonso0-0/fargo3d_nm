@@ -14,6 +14,9 @@ void Fill_GhostsX_cpu () {
   //#ifdef ADIABATIC
   INPUT(Energy);
   //#endif
+#ifdef PASSIVE_TRACER
+  INPUT(Tracer);
+#endif
 #ifdef X
   INPUT(Vx);
 #endif
@@ -32,6 +35,9 @@ void Fill_GhostsX_cpu () {
   //#ifdef ADIABATIC
   OUTPUT(Energy);
   //#endif
+#ifdef PASSIVE_TRACER
+  OUTPUT(Tracer);
+#endif
 #ifdef X
   OUTPUT(Vx);
 #endif
@@ -72,6 +78,9 @@ void Fill_GhostsX_cpu () {
   //#ifdef ADIABATIC
   real* energy = Energy->field_cpu;
   //#endif
+#ifdef PASSIVE_TRACER
+  real* tracer = Tracer->field_cpu;
+#endif
 #ifdef MHD
   real* bx = Bx->field_cpu;
   real* by = By->field_cpu;
@@ -118,6 +127,10 @@ void Fill_GhostsX_cpu () {
 	  energy[lghost1]   = energy[lcopy1];
 	  energy[lghost2]   = energy[lcopy2];
 	  //#endif
+#ifdef PASSIVE_TRACER
+	  tracer[lghost1]   = tracer[lcopy1];
+	  tracer[lghost2]   = tracer[lcopy2];
+#endif
 #ifdef MHD
 	  bx[lghost1]     = bx[lcopy1];
 	  bx[lghost2]     = bx[lcopy2];

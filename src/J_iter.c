@@ -3,6 +3,9 @@
 int StandardFields () {
   int options;
   options = DENS;
+#ifdef PASSIVE_TRACER
+  options |= TRACER;
+#endif
 #ifdef X
   options |= VX;
 #endif

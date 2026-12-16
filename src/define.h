@@ -120,6 +120,20 @@
 #define VXTEMP 2048L
 #define VYTEMP 4096L
 #define VZTEMP 8192L
+#define TRACER 16384L
+
+#ifdef PASSIVE_TRACER
+#define NTRACER 1
+#else
+#define NTRACER 0
+#endif
+
+// Face buffers store paired momenta, optional energy and tracer, then mass.
+#ifdef ADIABATIC
+#define NFACE_FLUXES (2*NDIM + 2 + NTRACER)
+#else
+#define NFACE_FLUXES (2*NDIM + 1 + NTRACER)
+#endif
 
 /////////////////////////////////////////////////////
 //Definitions relative to Fine Grain Monitoring 

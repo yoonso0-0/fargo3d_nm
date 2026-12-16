@@ -143,6 +143,9 @@ Field *Qs=NULL;
 
 Field *Density=NULL;
 Field *Energy=NULL;
+#ifdef PASSIVE_TRACER
+Field *Tracer=NULL;
+#endif
 Field *Pressure=NULL;
 
 Field *Total_Density=NULL;

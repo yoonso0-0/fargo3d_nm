@@ -20,6 +20,10 @@ int BuildFieldType(int *fieldtype, int options)
 		fieldtype[nb++] = _Vz_;
 	if (options & ENERGY)
 		fieldtype[nb++] = _Energy_;
+#ifdef PASSIVE_TRACER
+	if (options & TRACER)
+		fieldtype[nb++] = _Tracer_;
+#endif
 	return nb;
 }
 
@@ -42,6 +46,12 @@ void BuildCommSource(FluidPatch *fluid, int *fieldtype, int nvar)
 				{
 					JSINPUT(fluid->Energy);
 				}
+#ifdef PASSIVE_TRACER
+				else if (field == _Tracer_)
+				{
+					JSINPUT(fluid->Tracer);
+				}
+#endif
 #ifdef X
 				else if (field == _Vx_)
 				{
@@ -141,6 +151,11 @@ void ExecCommUp(long lev, int options)
 {
 	int fieldtype[20];
 	int nvar;
+#ifdef PASSIVE_TRACER
+	// BuildFieldType puts density first. Tracer ghosts need its interpolation.
+	if (options & TRACER)
+		options |= DENS;
+#endif
 	nvar = BuildFieldType(fieldtype, options);
 #ifndef GPU
 	ExecCommUpVar(lev, nvar, fieldtype);
@@ -255,6 +270,16 @@ void ExecCommUpVar(long lev, long nvar, int *fieldtype) /* With slope limiter */
 										long dx = ds->ncell[0] != 1;
 										srcp = source[le][msl + dx];
 										srcm = source[le][msl - dx];
+#ifdef PASSIVE_TRACER
+										// Limit the fraction, since independent slopes for rho
+										// and rho*C need not preserve their ordering.
+										if (fieldtype[le] == _Tracer_)
+										{
+											src /= source[0][msl];
+											srcp /= source[0][msl + dx];
+											srcm /= source[0][msl - dx];
+										}
+#endif
 #ifdef COMMADAPT
 										if (centered[le][_X_] == 0)
 										{
@@ -330,6 +355,10 @@ void ExecCommUpVar(long lev, long nvar, int *fieldtype) /* With slope limiter */
 								for (h = 0; h < 3; h++)
 									mc += (id[h] - imind[h]) * stridec[h];
 
+#ifdef PASSIVE_TRACER
+								if (fieldtype[le] == _Tracer_)
+									s = com->buffer[mc] * fmin(1.0, fmax(0.0, s));
+#endif
 								com->buffer[mc + size * le] = s;
 								n++;
 							}
@@ -462,10 +491,7 @@ void ExecCommDownFlux_cpu(long lev)
 	real *source;
 	FluidPatch *fluid;
 	com = ComListFlux;
-	nvar = 1 + 2 * NDIM; /* Density (or mass flux) + velocities (or momentum flux) */
-#ifdef ADIABATIC
-	nvar += 1; /* Energy flux */
-#endif
+	nvar = NFACE_FLUXES;
 	while (com != NULL)
 	{
 		if ((com->dest_level == lev - 1) && (com->src_level == lev) && (com->type == FLUX))
