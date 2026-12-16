@@ -806,6 +806,7 @@ ex int JVDev2Host3D (VectorField*, int);
 ex int BuildFieldType (int*, int);
 ex void ExecCommSameVar_gpu (int, int, int *);
 ex void ExecCommUpVar_gpu (int, int, int *);
+ex void DOWNMEAN(tGrid_CPU *, int);
 ex void ExecCommDownMeanVar_gpu(int, int, int *);
 ex void ExecCommDownFlux_gpu (int); 
 ex void ExecComm_gpu (jCommunicator*, int, int, int, int *);

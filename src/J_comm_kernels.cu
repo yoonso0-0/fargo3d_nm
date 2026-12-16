@@ -136,16 +136,18 @@ __global__ void kernel_UPLIL (real **source, real *ymin, real *zmin, real OF, st
     
 }
 
-__global__ void kernel_DOWNMEAN (real **source, struct parms srcParms, real **buffers, struct gpucommDown *CommArray, int *centered, int fields){
+__global__ void kernel_DOWNMEAN (real **source, struct parms srcParms, real **buffers, struct gpucommDown *CommArray, int *centered, int fields,
+                                 const real *sxj, const real *sxk, const real *syk,
+                                 const real *szj, const real *invVj){
 
   int bufferid = blockIdx.x / fields;
   struct gpucommDown com = CommArray[bufferid];
   real *buffer = buffers[bufferid];
   int le = blockIdx.x - fields*bufferid;
   int index, pitch, pitchd, stride, strided, size, sized, faceside, facedim;
-  int id[3], is[3], imin[3], Refine[3], folded;
+  int id[3], is[3], imin[3], Refine[3];
   int i, j, k, h, ms, md;
-  real s, src, coef2, coef1, coef0;
+  real s, weights;
   faceside = com.faceside;
   facedim =  com.facedim;
   size = com.size;
@@ -161,8 +163,6 @@ __global__ void kernel_DOWNMEAN (real **source, struct parms srcParms, real **bu
   Refine[1] = com.yrefine;
   Refine[2] = com.zrefine;
   
-  folded = (Refine[0] ? 2:1) * (Refine[1] ? 2:1) * (Refine[2] ? 2:1);
-    
   for(index = threadIdx.x; index < size; index += blockDim.x){
   	id[2] = index/stride;
 	id[1] = (index - id[2]*stride)/pitch;
@@ -172,21 +172,25 @@ __global__ void kernel_DOWNMEAN (real **source, struct parms srcParms, real **bu
 	  is[h] += (facedim == h ? (centered[le*3+h] == 1 ? 0 : (1-faceside)*(Refine[h]+1)) : 0);
 	}
 	ms = is[0] + is[1]*srcParms.pitch + is[2]*srcParms.stride;
-	s=0;
-
-	for (k = 0; k <= Refine[2]*centered[le*3+2]; k++) { 
-            coef2 =  (1+(1-centered[le*3+2])*Refine[2]);
-	    for (j = 0; j <= Refine[1]*centered[le*3+1]; j++) { 
-                coef1 = coef2 * (1+(1-centered[le*3+1])*Refine[1]);
-	        for (i = 0; i <= Refine[0]*centered[le*3]; i++) {
-                    coef0 = coef1 * (1+(1-centered[le*3])*Refine[0]);
-	            src = source[le][ms+i+j*srcParms.pitch + k*srcParms.stride];
-		    s += src*coef0/(real)(folded);
-		}
-	     }
+	s = weights = 0.0;
+	// Match ExecCommDownMeanVar's volume / face-area averages.
+	for (k = 0; k <= Refine[2]*centered[le*3+2]; k++) {
+	  int fk = is[2] + k;
+	  for (j = 0; j <= Refine[1]*centered[le*3+1]; j++) {
+	    int fj = is[1] + j;
+	    real weight;
+	    if (!centered[le*3]) weight = sxj[fj] * sxk[fk];
+	    else if (!centered[le*3+1]) weight = syk[fk];
+	    else if (!centered[le*3+2]) weight = szj[fj];
+	    else weight = syk[fk] / invVj[fj];
+	    for (i = 0; i <= Refine[0]*centered[le*3]; i++) {
+	      s += weight * source[le][ms+i+j*srcParms.pitch+k*srcParms.stride];
+	      weights += weight;
+	    }
+	  }
 	}
 	md = id[0]+id[1]*pitchd+id[2]*strided;
-	buffer[md+sized*le] = s;
+	buffer[md+sized*le] = s / weights;
  }
  
     
@@ -254,7 +258,8 @@ extern "C"
 void DOWNMEAN (tGrid_CPU *grid, int fields)
 {
   if(grid->src.nbCommsDown !=0){
-    kernel_DOWNMEAN<<<grid->src.nbCommsDown*fields,THREADS>>>(grid->source,  grid->gpuparms, grid->src.BuffersDown, grid->src.ParmsDown, grid->centered_gpu, fields);
+    kernel_DOWNMEAN<<<grid->src.nbCommsDown*fields,THREADS>>>(grid->source,  grid->gpuparms, grid->src.BuffersDown, grid->src.ParmsDown, grid->centered_gpu, fields,
+      grid->Sxj_d, grid->Sxk_d, grid->Syk_d, grid->Szj_d, grid->InvVj_d);
     //cudaDeviceSynchronize();
   }
 }		

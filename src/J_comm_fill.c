@@ -368,15 +368,11 @@ void ExecCommDownMeanVar(long lev, long nvar, int *fieldtype)
      type MEAN */
 
 	jCommunicator *com;
-	long i, j, k, le, ms, n, imind[3], imaxd[3], folded, ii[3], sqz[3];
-	long imins[3], imaxs[3], stridec[3], strides[3], side;
-	long Imin[3], Imax[3], h, dns[3], id[3], is[3], iid[3];
-	real src;
-	tGrid_CPU *ds, *dd;
-	real coef2, coef1, coef0;
-	long d, nb = 2, comp[20];
-	long stridecr[3], iread, iwrite;
-	int field, dim;
+	long i, j, k, le, ms, n, imind[3], imaxd[3];
+	long imins[3], stridecr[3], strides[3], side;
+	long h, id[3], is[3], iid[3];
+	tGrid_CPU *ds;
+	int dim;
 
 	FluidPatch *fluid;
 	for(dim=0;dim<NDIM;dim++){
@@ -390,25 +386,15 @@ void ExecCommDownMeanVar(long lev, long nvar, int *fieldtype)
 				fluid = com->srcg->fluid;
 				BuildCommSource(fluid, fieldtype, nvar);
 				ds = com->srcg;
-				dd = com->destg;
 				for (h = 0; h < 3; h++)
 				{
 					imind[h] = com->imin_dest[h];
 					imaxd[h] = com->imax_dest[h];
 					imins[h] = com->imin_src[h];
-					imaxs[h] = com->imax_src[h];
-					stridec[h] = (h > 0 ? stridec[h - 1] * (imaxd[h - 1] - imind[h - 1] + 1) : 1);
 					stridecr[h] = (h > 0 ? stridecr[h - 1] * (imaxd[h - 1] - imind[h - 1]) : 1);
 					strides[h] = ds->stride[h];
-					Imin[h] = com->Imin[h];
-					Imax[h] = com->Imax[h];
-					dns[h] = ds->dn[h];
 				}
-				/* We first reset the buffer */
 				side = com->faceside;
-				for (n = 0; n < com->size * nvar; n++)
-					com->buffer[n] = 0.0;
-				folded = (Refine[0] ? 2 : 1) * (Refine[1] ? 2 : 1) * (Refine[2] ? 2 : 1);
 				for (le = 0; le < nvar; le++)
 				{
 					for (k = 0; k < (imaxd[2] - imind[2]); k += 1)
@@ -429,24 +415,30 @@ void ExecCommDownMeanVar(long lev, long nvar, int *fieldtype)
 									n += id[h] * stridecr[h];
 									ms += is[h] * strides[h];
 								}
-								/* We know average staggered and centered quantities
-		over a lower number of fine zones, which allows us
-		to avoid an 'ExecCommSame' communication prior to
-		this one. */
+								// Average cell densities by volume and normal velocities
+								// by coincident face area. Momentum fluxes are refluxed separately.
+								real sum = 0.0, weights = 0.0;
 								for (iid[2] = 0; iid[2] <= Refine[2] * centered[le][2]; iid[2]++)
 								{
-									coef2 = (1 + (1 - centered[le][2]) * Refine[2]);
+									long fk = is[2] + iid[2];
 									for (iid[1] = 0; iid[1] <= Refine[1] * centered[le][1]; iid[1]++)
 									{
-										coef1 = coef2 * (1 + (1 - centered[le][1]) * Refine[1]);
+										long fj = is[1] + iid[1];
+										real weight;
+										// Normal metric factors cancel, even at a zero-area pole.
+										if (!centered[le][0]) weight = ds->Sxj[fj] * ds->Sxk[fk];
+										else if (!centered[le][1]) weight = ds->Syk[fk];
+										else if (!centered[le][2]) weight = ds->Szj[fj];
+										else weight = ds->Syk[fk] / ds->InvVj[fj];
 										for (iid[0] = 0; iid[0] <= Refine[0] * centered[le][0]; iid[0]++)
 										{
-											coef0 = coef1 * (1 + (1 - centered[le][0]) * Refine[0]);
-											src = source[le][ms + iid[0] * strides[0] + iid[1] * strides[1] + iid[2] * strides[2]];
-											com->buffer[le * com->size + n] += src * coef0 / (real)(folded);
+											long m = ms + iid[0] * strides[0] + iid[1] * strides[1] + iid[2] * strides[2];
+											sum += weight * source[le][m];
+											weights += weight;
 										}
 									}
 								}
+								com->buffer[le * com->size + n] = sum / weights;
 							} // i
 						}	  // j
 					}		  // k
