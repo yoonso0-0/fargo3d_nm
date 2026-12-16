@@ -69,8 +69,9 @@ __global__ void kernel_UPLIL (real **source, real *ymin, real *zmin, real OF, st
 	  for (j=-(NDIM>1); j<=(NDIM>1); j++) {//-1 to +1 if at least 2D, 0 otherwise.
 	    msl = ms+j*srcParms.pitch+k*srcParms.stride; //index on source mesh, local, with offset
 	    src = source[le][msl];
-	    srcp= source[le][msl+1];
-	    srcm= source[le][msl-1];
+	    int dx = srcParms.sizex != 1;
+	    srcp = source[le][msl+dx];
+	    srcm = source[le][msl-dx];
 #ifdef COMMADAPT
 	     if(centered[le*3] == 0){
 	       ymed = 0.5*(ymin[is[1]+j]+ymin[is[1]+j+1]);

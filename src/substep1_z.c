@@ -180,7 +180,9 @@ void SubStep1_z_cpu (real dt) {
 	vphi += ymed(j)*sin(zmin(k))*OMEGAFRAME;
  	vz_temp[ll] = vz[ll] - 
 	  dtOVERrhom*(p[ll]-p[llzm])/(ymed(j)*(zmed(k)-zmed(k-1)));
-	vz_temp[ll] += vphi*vphi*cos(zmin(k))/(sin(zmin(k))*ymed(j))*dt;
+	// Avoid 0/0 on the axis for a nonrotating flow.
+	if (vphi != 0.0)
+	  vz_temp[ll] += vphi*vphi*cos(zmin(k))/(sin(zmin(k))*ymed(j))*dt;
 	vz_temp[ll] /= (1.+VERTICALDAMPING*dt);
 
 #ifdef POTENTIAL

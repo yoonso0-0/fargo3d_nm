@@ -251,8 +251,10 @@ void ExecCommUpVar(long lev, long nvar, int *fieldtype) /* With slope limiter */
 									{												  //-1 to +1 if at least 2D, 0 otherwise.
 										msl = ms + jo * strides[1] + ko * strides[2]; //index on source mesh, local, with offset
 										src = source[le][msl];
-										srcp = source[le][msl + 1];
-										srcm = source[le][msl - 1];
+										// A single periodic azimuth has no distinct neighbors.
+										long dx = ds->ncell[0] != 1;
+										srcp = source[le][msl + dx];
+										srcm = source[le][msl - dx];
 #ifdef COMMADAPT
 										if (centered[le][_X_] == 0)
 										{
