@@ -104,8 +104,6 @@ PlanetarySystem *Sys;
 Point DiskOnPrimaryAcceleration;
 Point IndirectTerm;
 
-real StepTime;
-
 real localforce[12];
 real globalforce[12];
 

@@ -38,10 +38,9 @@ void TrueBC (long lev, int options){
 void UpdateCourantLimit (long level)
 {
   tGrid_CPU *item;
-  FluidPatch *Fluid;
   real dt;
   item = Grid_CPU_list;
-  MaxLowLevDT_loc[level];
+  MaxLowLevDT_loc[level] = INFINITY;
   while (item != NULL) {
     if (item->cpu == CPU_Rank) {
       if (level == item->level) {
@@ -58,9 +57,9 @@ void UpdateCourantLimit (long level)
           Compute_ThermalDiffusion();
         #endif
         MULTIFLUID(cfl());
-        CflFluidsMin();
-	      //cfl works with the 'StepTime' global variable.
-        MaxLowLevDT_loc[level] = StepTime;
+        dt = CflFluidsMin();
+        if (dt < MaxLowLevDT_loc[level])
+          MaxLowLevDT_loc[level] = dt;
       }
     }
     item = item->next;
@@ -79,7 +78,18 @@ real CourantLimitGlobal ()
       LevelHasChangedSinceCFL[i] = NO;
     }
   }
-  MPI_Allreduce (MaxLowLevDT_loc, MaxLowLevDT, LevMax+1, MPI_DOUBLE, MPI_MIN, DomainComm);
+  // Include ranks assigned to other fluids as well as other subdomains.
+#ifdef FLOAT
+  MPI_Allreduce (MaxLowLevDT_loc, MaxLowLevDT, LevMax+1, MPI_FLOAT, MPI_MIN, MPI_COMM_WORLD);
+#else
+  MPI_Allreduce (MaxLowLevDT_loc, MaxLowLevDT, LevMax+1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);
+#endif
+  for (i = 0; i <= LevMax; i++) {
+    if (MaxLowLevDT[i] <= SMALLTIME) {
+      masterprint("Error: null dt on level %ld\n", i);
+      prs_exit(1);
+    }
+  }
   dt_min = BaseStepRatio[0]*MaxLowLevDT[0];
   for (i = 1; i <= LevMax; i++) {
     if (dt_min > BaseStepRatio[i]*MaxLowLevDT[i])
@@ -148,7 +158,7 @@ void ItereLevel (real dt, long level)
 
 real RecursiveIteration (real dt, long level)
 {
-  real time_var, dt_cfl_loc, dt_cfl;
+  real time_var, dt_cfl;
   long i;
   if (level == 0) {		/* We begin a global timestep */
     for (i = 0; i <= LevMax; i++) {
@@ -178,8 +188,7 @@ real RecursiveIteration (real dt, long level)
     return time_var;
   } 
   else {/* Finest level */
-    dt_cfl_loc = CourantLimitGlobal () / (real)BaseStepRatio[level];
-    MPI_Allreduce (&dt_cfl_loc, &dt_cfl, 1, MPI_DOUBLE, MPI_MIN, DomainComm); // This line may be redundant (dt_cfl_loc -> dt_cfl)
+    dt_cfl = CourantLimitGlobal () / (real)BaseStepRatio[level];
     dt = (dt_cfl < dt ? dt_cfl : dt);
     ItereLevel (dt, level);
     LevelDate[level] += dt;

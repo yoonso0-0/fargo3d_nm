@@ -675,7 +675,7 @@ ex void explore(real *, int);
 
 // Multifluid prototypes
 ex Fluid *CreateFluid(char*,int);
-ex void CflFluidsMin(void);
+ex real CflFluidsMin(void);
 ex void SelectFluid(int);
 ex void ColRate(real,int,int,int);
 ex void Collisions(real,int);

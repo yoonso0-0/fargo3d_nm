@@ -1,23 +1,14 @@
 #include "fargo3d.h"
 
-void CflFluidsMin() {
+// Local to the current patch. Reduce across ranks only after all patches.
+real CflFluidsMin(void) {
   int i;
-  real step;
-
-  step = Min[0];
-  for (i=1;i<NFluids_per_rank;i++) {
+  real step = INFINITY;
+  for (i=0; i<NFluids_per_rank; i++) {
+    // Propagate invalid limits to the collective null-step check.
+    if (!(Min[i] > 0.0)) return 0.0;
     if (step > Min[i])
       step = Min[i];
   }
-  
-#ifdef FLOAT
-  MPI_Allreduce(&step, &StepTime, 1, MPI_FLOAT, MPI_MIN, MPI_COMM_WORLD);
-#else
-  MPI_Allreduce(&step, &StepTime, 1, MPI_DOUBLE, MPI_MIN, MPI_COMM_WORLD);
-#endif
-
-  if(StepTime <= SMALLTIME) {
-    masterprint("Error!!!--> Null dt\n");
-    prs_exit(1);
-  }
+  return step;
 }
