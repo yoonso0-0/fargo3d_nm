@@ -25,6 +25,19 @@ void FillGhosts (int var) {
 }
      
 
+#ifdef ADIABATIC
+static void PressureWork(real dt) {
+#ifdef REAPPLY_PHYSICAL_BC
+  // Artificial viscosity still needs the original velocities. Only now
+  // restore physical faces in the updated field used for div(v).
+  FARGO_SAFE(copy_velocities(VTEMP2V));
+  FARGO_SAFE(boundaries());
+  FARGO_SAFE(copy_velocities(V2VTEMP));
+#endif
+  FARGO_SAFE(SubStep3(dt));
+}
+#endif
+
 void Sources(real dt) {
      
   SetupHook1 (); //Setup specific hook. Defaults to empty function.
@@ -91,7 +104,7 @@ void Sources(real dt) {
 
 #ifdef ADIABATIC
   if (Fluidtype == GAS)
-    FARGO_SAFE(SubStep3(dt));
+    PressureWork(dt);
 #endif
   FARGO_SAFE(copy_velocities(VTEMP2V));  
   GiveSpecificTime (t_Hydro);
@@ -241,7 +254,7 @@ int i;
   // NOW: Vx INITIAL X VELOCITY, Vx_temp UPDATED X VELOCITY FROM SOURCE TERMS + ARTIFICIAL VISCOSITY
 
 #ifdef ADIABATIC
-  if(Fluidtype==GAS) FARGO_SAFE(SubStep3(dt));
+  if(Fluidtype==GAS) PressureWork(dt);
 #endif
   
   if(Fluidtype==DUST)FARGO_SAFE(Reset_field(Energy));
@@ -332,6 +345,10 @@ void AlgoGas2 (real dt) {
     //Vtemp has now been updated by transport and substep1
     //We now copy this final update to V
     FARGO_SAFE(copy_velocities(VTEMP2V));
+#ifdef REAPPLY_PHYSICAL_BC
+    // Restore prescribed face velocities after the final source half-step.
+    FARGO_SAFE(boundaries());
+#endif
 
     #ifdef ACCRETION
     //For the time being let's just allow the finest level to accrete, considering that
