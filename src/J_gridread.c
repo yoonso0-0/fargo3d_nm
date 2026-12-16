@@ -2,8 +2,6 @@
 
 extern real LevelDate[REFINEUPPERLIMIT];
 
-static real levdate;
-
 void ReadGrids (long number, GridFileInfo *grids)
 {
   FILE *in;
@@ -20,7 +18,8 @@ void ReadGrids (long number, GridFileInfo *grids)
   fscanf (in, "%lf %ld %ld %ld", &PhysicalTime, &foo, &foo, &foo); /* Discard number: we already have it */
   fscanf (in, "%ld %ld", &foo, &foo); /* Discard NDIM & CoordType */
   fscanf (in, "%ld %ld %ld %ld", &ngrid, &ncpu, &ngh, &nvar);
-  if (ncpu != 1)
+  // Merged (-S) files contain the whole grid, independent of the writer rank count.
+  if (ncpu != 1 && !Restart_Full)
     J_prs_error ("Error!! It seems that the output files are not of sequential type\n");
   for (i = 0; i < nvar; i++) 
     fscanf (in, "%s", line);	/* Discard variable names */
@@ -66,6 +65,7 @@ void ReadGrids (long number, GridFileInfo *grids)
   for (i = 0; i < ngrid; i++)
     grids[i].last = FALSE;
   grids[ngrid-1].last = TRUE;
+  fclose(in);
 }
 
 void ConstructGrids (GridFileInfo *grids)
@@ -74,6 +74,6 @@ void ConstructGrids (GridFileInfo *grids)
   GridAbs (grids);
   /* We now know LevMax */
   for (i = 0; i <= LevMax; i++)
-    LevelDate[i] = levdate;
+    LevelDate[i] = PhysicalTime;
   GridBuild (grids);
 }
