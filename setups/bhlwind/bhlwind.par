@@ -1,0 +1,83 @@
+Setup               bhlwind
+
+# =====================================================================
+#  bhlwind: axisymmetric wind from a central mass in a uniform stream
+# ---------------------------------------------------------------------
+#  Code units. Sound speeds are adiabatic: c^2 = Gamma P / rho.
+#  Write every real value with a decimal point (1.0, 1.0e-3), or the
+#  build treats it as an integer or a string.
+#  Put comments on their own line, starting with '#'.
+# =====================================================================
+
+# --- Central mass ----------------------------------------------------
+GM                  1.0
+
+# --- Wind injected at the inner boundary (r = Ymin) ------------------
+#  WindMach = sqrt(240): wind sound speed 0.129, pressure 0.01
+WindDensity         1.0
+WindSpeed           2.0
+WindMach            15.491933384829668
+
+# --- Ambient stream (enters at theta = 0, flows along -z) ------------
+#  Mach 5, pressure 0.006
+AmbientDensity      1.0
+AmbientSpeed        0.5
+AmbientSoundSpeed   0.1
+
+# --- Gas -------------------------------------------------------------
+Gamma               1.6666666666666667
+
+# --- Frame: inertial, centred on the mass ----------------------------
+Frame               fixed
+OmegaFrame          0.0
+IndirectTerm        No
+
+# --- Planet and disk options: inert in this setup --------------------
+#  zero.cfg holds one massless planet, so it adds no gravity.
+PlanetConfig        planets/zero.cfg
+ThicknessSmoothing  0.01
+FixedLuminosity     Yes
+Efficiency          0.0
+Disk                No
+
+# --- Base mesh (SPHERICAL: X = phi, Y = r, Z = theta) ----------------
+#  phi: one periodic cell, so the run is 2D axisymmetric.
+#  InhibRefDim1 keeps phi at one cell on every nested level.
+Nx                  1
+Xmin                0.0
+Xmax                6.283185307179586
+PeriodicX           Yes
+InhibRefDim1        Yes
+
+#  r: dr = 0.0625
+Ny                  128
+Ymin                1.0
+Ymax                9.0
+
+#  theta: pole to pole, dtheta = 2.81 deg
+Nz                  64
+Zmin                0.0
+Zmax                3.141592653589793
+
+# --- Output ----------------------------------------------------------
+#  Snapshot every Ninterm*DT = 0.02; run ends at Ntot*DT = 0.04.
+Ntot                4
+Ninterm             2
+DT                  0.01
+OutputDir           @outputs/bhlwind
+
+# --- Static nested meshes (keep this block last) ---------------------
+#  One patch per line:
+#    phimin  rmin  thetamin    phimax  rmax  thetamax    level
+#  Level n halves dr and dtheta relative to level n-1 and takes two
+#  time steps per parent step. A level-n patch must lie inside level
+#  n-1, and its edges snap outward to parent cells. The grids actually
+#  built are listed in <OutputDir>/nested_meshes.txt.
+#  Below the #GRIDINFO line, comments must start with '#' in column 1.
+#
+#  Level 1 below: 1 < r < 3 at all theta (dr = 0.03125, dtheta = 1.41 deg).
+#  Remove the '#' from the level-2 line to refine the upstream side
+#  further (1.5 < r < 2.75, 0 < theta < 90 deg).
+#GRIDINFO
+0.0   1.0   0.0      6.283185307179586   3.0   3.141592653589793    1
+#0.0  1.5   0.0      6.283185307179586   2.75  1.5707963267948966   2

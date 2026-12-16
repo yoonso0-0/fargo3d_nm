@@ -1,0 +1,26 @@
+# Full-sphere injection at the inner radial face.
+WIND_RHO:
+    Centered: |'winddensity'|active|
+# Internal energy density rho c^2/(gamma (gamma-1)), with c = WindSpeed/WindMach.
+WIND_E:
+    Centered: |'winddensity'*('windspeed'/'windmach')*('windspeed'/'windmach')/('gamma'*('gamma'-1.0))|active|
+WIND_VR:
+    Staggered: |'windspeed'|'windspeed'|active|
+ZERO:
+    Centered: |0.0|active|
+
+# Upstream axial stream and downstream extrapolation with no backflow.
+STREAM_RHO:
+    Centered: |cos(zmed(k))>0?'ambientdensity':density[i+(ny+nghy-1)*pitch+k*stride]|active|
+STREAM_TRACER:
+    Centered: |cos(zmed(k))>0?0.0:tracer[i+(ny+nghy-1)*pitch+k*stride]|active|
+STREAM_E:
+    Centered: |cos(zmed(k))>0?'ambientdensity'*'ambientsoundspeed'*'ambientsoundspeed'/('gamma'*('gamma'-1.0)):energy[i+(ny+nghy-1)*pitch+k*stride]|active|
+STREAM_VR:
+    Staggered: |cos(zmed(k))>0?-'ambientspeed'*cos(zmed(k)):fmax(0.0,vy[i+(ny+nghy-1)*pitch+k*stride])|cos(zmed(k))>0?-'ambientspeed'*cos(zmed(k)):fmax(0.0,vy[i+(ny+nghy-1)*pitch+k*stride])|active|
+STREAM_VTHETA:
+    Centered: |cos(zmin(k))>0?'ambientspeed'*sin(zmin(k)):vz[i+(ny+nghy-1)*pitch+k*stride]|active|
+EVEN:
+    Centered: |a|a|
+AXIS:
+    Staggered: |-a|0.0|a|

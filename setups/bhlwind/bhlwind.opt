@@ -1,0 +1,11 @@
+# BEGIN
+# Axisymmetric wind from a central gravitating object in an axial stream.
+# END
+FLUIDS := 0
+NFLUIDS = 1
+FARGO_OPT += -DNFLUIDS=${NFLUIDS} -DX -DY -DZ -DNOGHOSTX
+FARGO_OPT += -DSPHERICAL -DADIABATIC -DPASSIVE_TRACER -DPOTENTIAL -DSTANDARD -DSUBSTEP2
+COMM = INTERNAL
+FARGO_OPT += -DREAPPLY_PHYSICAL_BC
+# Central point mass GM from the .par file
+FARGO_OPT += -DCENTRAL_GM=GM

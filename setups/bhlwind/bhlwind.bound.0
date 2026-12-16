@@ -1,0 +1,30 @@
+Density:
+    Ymin: WIND_RHO
+    Ymax: STREAM_RHO
+    Zmin: EVEN
+    Zmax: EVEN
+Tracer:
+    Ymin: WIND_RHO
+    Ymax: STREAM_TRACER
+    Zmin: EVEN
+    Zmax: EVEN
+Energy:
+    Ymin: WIND_E
+    Ymax: STREAM_E
+    Zmin: EVEN
+    Zmax: EVEN
+Vx:
+    Ymin: ZERO
+    Ymax: ZERO
+    Zmin: EVEN
+    Zmax: EVEN
+Vy:
+    Ymin: WIND_VR
+    Ymax: STREAM_VR
+    Zmin: EVEN
+    Zmax: EVEN
+Vz:
+    Ymin: ZERO
+    Ymax: STREAM_VTHETA
+    Zmin: AXIS
+    Zmax: AXIS
