@@ -142,6 +142,10 @@ void refine () {
     refine_field (field_name, output, nbgrid, grids, gtr, ng, 1L, descsp, descp);
     sprintf (field_name, "%s%s",fluid_name, "energy");
     refine_field (field_name,  output, nbgrid, grids, gtr, ng, 1L, descsp, descp);
+#ifdef PASSIVE_TRACER
+    sprintf (field_name, "%s%s",fluid_name, "tracer");
+    refine_field (field_name,  output, nbgrid, grids, gtr, ng, 1L, descsp, descp);
+#endif
     sprintf (field_name, "%s%s",fluid_name, "vx");
     refine_field (field_name,  output, nbgrid, grids, gtr, ng, 1L, descsp, descp);
     sprintf (field_name, "%s%s",fluid_name, "vy");

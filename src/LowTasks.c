@@ -933,6 +933,9 @@ int RestartSimulation(int n)
   __Restart(Vz, n);
 #endif
   __Restart(Energy, n);
+#ifdef PASSIVE_TRACER
+  __Restart(Tracer, n);
+#endif
 #ifdef MHD
   __Restart(Bx, n);
   __Restart(By, n);
@@ -947,6 +950,9 @@ int RestartSimulation(int n)
   //Density and Energy are mandatory for a restart
   offset = ParallelIO(Density, n, MPI_MODE_RDONLY, offset, FALSE);
   offset = ParallelIO(Energy, n, MPI_MODE_RDONLY, offset, FALSE);
+#ifdef PASSIVE_TRACER
+  offset = ParallelIO(Tracer, n, MPI_MODE_RDONLY, offset, FALSE);
+#endif
 #ifdef X
   //Vx is also mandatory ifdef X
   offset = ParallelIO(Vx, n, MPI_MODE_RDONLY, offset, FALSE);

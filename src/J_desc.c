@@ -27,9 +27,12 @@ void WriteDescriptor (long i)
   out = prs_opend (filename);
   fprintf (out, "%.18g %ld %.18g %.18g\n", PhysicalTime, i, 0.0, 0.0);
   fprintf (out, "%d %d\n", NDIM, CoordType);
-  fprintf (out, "%ld %d %ld %d\n", ngrid, CPU_Number, (WriteGhosts ? 0 : NGH), 2);
+  fprintf (out, "%ld %d %ld %d\n", ngrid, CPU_Number, (WriteGhosts ? 0 : NGH), 2 + NTRACER);
   fprintf (out, "density\n");
   fprintf (out, "velocity\n");
+#ifdef PASSIVE_TRACER
+  fprintf (out, "tracer\n");
+#endif
   grid = GridList;
   while (grid != NULL) {
     ncpu = 0;

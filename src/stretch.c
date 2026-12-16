@@ -63,6 +63,9 @@ void StretchFluid(int n){
   RestartStretch(Vz, n);
 #endif
   RestartStretch(Energy, n);
+#ifdef PASSIVE_TRACER
+  RestartStretch(Tracer, n);
+#endif
 #ifdef MHD
   RestartStretch(Bx, n);
   RestartStretch(By, n);
