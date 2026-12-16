@@ -79,6 +79,7 @@ void Potential_cpu() {
   int istar2 = BinaryStar2;
   int binary_true = ThereIsACentralBinary;
   real dx = Dx_min;
+  real central_gm = CENTRAL_GM;
 //<\EXTERNAL>
   
 //<INTERNAL>
@@ -119,13 +120,13 @@ void Potential_cpu() {
 //<#>
 #ifndef NODEFAULTSTAR
 #ifdef SPHERICAL
-	pot[l] =  -G*MSTAR/ymed(j); //Potential from star
+	pot[l] =  -central_gm/ymed(j); //Potential from star
 #endif
 #ifdef CYLINDRICAL
-	pot[l] =  -G*MSTAR/sqrt(ymed(j)*ymed(j)+ZC*ZC); //Potential from star
+	pot[l] =  -central_gm/sqrt(ymed(j)*ymed(j)+ZC*ZC); //Potential from star
 #endif
 #ifdef CARTESIAN
-	pot[l] = -G*MSTAR/sqrt(XC*XC+YC*YC+ZC*ZC);
+	pot[l] = -central_gm/sqrt(XC*XC+YC*YC+ZC*ZC);
 #endif
 #else
 	pot[l] = 0.0; // No default star

@@ -55,6 +55,12 @@ code.
 #define       MU0       (MU0_CGS)
 #endif
 
+// GM of the default central star. A setup may supply a run-time value
+// with FARGO_OPT += -DCENTRAL_GM=<parameter>.
+#ifndef CENTRAL_GM
+#define CENTRAL_GM (G*MSTAR)
+#endif
+
 
 // Stefan's constant
 #define STEFANK (5.6705e-5*pow(R_MU/R_MU_CGS,4.0)*pow(G/G_CGS,-2.5)*pow(MSTAR/MSTAR_CGS,-1.5)*pow(R0/R0_CGS,-0.5))
