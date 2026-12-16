@@ -61,7 +61,6 @@ void refine () {
       grids[i].bc[j] = grids[i-1].bc[j];
   }
   for (i = 1; i <= ng; i++) {
-    grids[i].number++;
     grids[i].last = (i == ng ? TRUE : FALSE);
     for (j = 0 ; j < 3; j++) {
       if ((levelmax == grids[gtr].level) && (Refine[j])) {
@@ -70,7 +69,8 @@ void refine () {
       }
     }
   }
-  grids[0].number = 0;
+  // Preserve the file indices of existing patches when prepending a grid.
+  grids[0].number = ng;
   grids[0].last = FALSE;
   grids[0].level = grids[gtr].level+1;
   grids[0].linenumber = 999;

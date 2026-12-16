@@ -62,6 +62,12 @@ void ReadGrids (long number, GridFileInfo *grids)
 	fscanf (in, "%ld", &foo);
     }
   }
+  // Older offline refinement prepended and renumbered the grids but
+  // named merged data by level. Such files have a nonzero level at ID 0.
+  if (grids[0].level != 0) {
+    for (i = 0; i < ngrid; i++)
+      grids[i].number = grids[i].level;
+  }
   for (i = 0; i < ngrid; i++)
     grids[i].last = FALSE;
   grids[ngrid-1].last = TRUE;

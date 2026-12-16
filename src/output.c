@@ -294,7 +294,7 @@ void WriteMerging(Field *f, int n) {
   int relay;
   int i, j, k;
   setout(n);
-  sprintf(outname, "%s%s%d_grid%d.dat", OutputDir, f->name, n, Current_Jupiter_Patch->level);
+  sprintf(outname, "%s%s%d_grid%ld.dat", OutputDir, f->name, n, Current_Jupiter_Patch->parent);
   if (CPU_Rank > 0) // Force sequential write
     MPI_Recv (&relay, 1, MPI_INT, CPU_Rank-1, 42, DomainComm, MPI_STATUS_IGNORE);
 

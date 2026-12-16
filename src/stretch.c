@@ -15,7 +15,7 @@ void RestartStretch (Field *field, int n) {
   f = field->field_cpu;
   name = field->name;
   setout(n);
-  sprintf(filename, "%s%s%d_grid%d.dat", OutputDir, name, n, Current_Jupiter_Patch->level);
+  sprintf(filename, "%s%s%d_grid%ld.dat", OutputDir, name, n, Current_Jupiter_Patch->parent);
   fi = fopen(filename, "r");
   if(fi == NULL) {
     masterprint("Error reading %s\n", filename);

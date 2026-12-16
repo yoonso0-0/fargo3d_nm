@@ -12,8 +12,8 @@ void refine_field (char radix[MAXLINELENGTH],long nboutput,long nbgrid,GridFileI
   real interm;
   vartype = _other_;
   setout  (nboutput);
-  sprintf (srcfile,  "%s%ld_grid%ld.dat", radix, nboutput, grids[gtr].level);
-  sprintf (destfile, "%s%ld_grid%ld.dat", radix, nboutput, grids[0].level);
+  sprintf (srcfile,  "%s%ld_grid%ld.dat", radix, nboutput, grids[gtr].number);
+  sprintf (destfile, "%s%ld_grid%ld.dat", radix, nboutput, grids[0].number);
   in  = prs_openrd (srcfile);
   out = prs_opend (destfile);
   for (i = 0; i < 3; i++) {
