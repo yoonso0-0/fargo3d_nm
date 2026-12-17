@@ -695,6 +695,8 @@ collisions.cu: collisions_template.cu ${GLOBAL}
 	@/bin/cp -f $< $(ARCHDIR)
 	@${NVCC} $< -c ${CUDAOPT} ${CUDAINC} ${INCLUDE} -o $*_gpu.o ${FARGO_OPT}
 
+vanleer_y_a.o vanleer_y_b.o vanleer_y_a_gpu.o vanleer_y_b_gpu.o: vanleer_y.h
+
 %.cu: %.c
 	@echo C2CUDA $< "==>" $*.cu
 	@python ${SCRIPTSDIR}/c2cuda.py -i $< -o $*.cu -s ${SETUP}	

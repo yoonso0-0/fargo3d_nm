@@ -118,9 +118,9 @@ def active_mass(work, snapshot, ngrids, radius):
 
 
 def check_wind_mass(work):
-    # No gravity and a static ambient medium: before any disturbance reaches
-    # the outer boundary, the active mass grows by 4 pi Rw^2 rho_w v_w t.
-    par = write_case(work, GM=0.0, AmbientSpeed=0.0, Ntot=10, Ninterm=5, DT=0.05)
+    # Before the disturbance reaches the outer boundary, the external mass
+    # grows by 4 pi Rw^2 rho_w v_w t and the flow is spherically symmetric.
+    par = write_case(work, GM=0.0, AmbientSpeed=0.0, Ntot=20, Ninterm=10, DT=0.05)
     evolve(par)
     for n in (1, 2):
         check_wind_state(work, work / f"output{n:05d}", 3)
@@ -128,10 +128,26 @@ def check_wind_mass(work):
     rates = []
     for n in (1, 2):
         m = active_mass(work, work / f"output{n:05d}", 3, 1.0)
-        rates.append((m - m0) / (n * 0.25))
+        rates.append((m - m0) / (n * 0.5))
     expected = 4 * np.pi * 1.0 * 2.0
     print(f"  wind mass rate {rates[0]:.4f}, {rates[1]:.4f} (expected {expected:.4f})")
     np.testing.assert_allclose(rates, expected, rtol=0.02)
+
+    # At t = 1, sample the first radial column and oblique rays at the
+    # same spherical radius in the freely expanding wind.
+    grid = Grid(work, 2)
+    density = grid.read(work / "output00002", "dens")
+    R, z = grid.centres()
+    radius = 1.45
+    off_axis = np.flatnonzero((R >= 0.25 * radius) & (R <= 0.9 * radius))
+    columns = np.r_[0, off_axis]
+    z_samples = np.sqrt(radius**2 - R[columns]**2)
+    for sign in (-1, 1):
+        polar, *oblique = [np.interp(sign * zs, z, density[:, j])
+                           for zs, j in zip(z_samples, columns)]
+        reference = np.median(oblique)
+        print(f"  wind polar density bias (z sign {sign:+d}) {polar / reference - 1:+.2%}")
+        np.testing.assert_allclose(polar, reference, rtol=0.025)
 
 
 def check_restriction(work, snapshot, ambient_density):
@@ -221,4 +237,4 @@ if __name__ == "__main__":
         check_default(root / "default")
         print("Wind state, restriction, 1 vs 2 ranks and restart passed.")
         check_wind_mass(root / "mass")
-        print("Wind mass injection passed.")
+        print("Wind mass injection and polar density checks passed.")

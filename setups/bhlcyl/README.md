@@ -68,6 +68,18 @@ copies the last active cell and allows only outflow. All templates
 live in this directory's boundaries.txt, which replaces
 std/boundaries.txt for this setup instead of adding to it.
 
+## Flow near the axis
+
+In builds with CYLINDRICAL and no X, the van Leer reconstruction of
+the R sweep (src/vanleer_y_a.c, src/vanleer_y_b.c) places each cell's
+value at its volume centroid in R, not at its midpoint. The two differ
+most next to the axis: the centroid of the first cell is at 2/3 of its
+width. Slopes use the Mignone (2014) limiter for unequal centroid
+spacing. In a free wind with no gravity and no stream, the density in
+the first cells off the axis exceeds the density at the same spherical
+radius farther out by 4.1 % with the midpoint reconstruction, and by
+2.1 % with the centroid one.
+
 ## Nested meshes
 
 The GRIDINFO lines have only the two dimensions that exist:
@@ -121,4 +133,6 @@ repository root. It checks the following:
 - the volume and area averages in the restriction bands of both levels;
 - byte-for-byte agreement of merged output between 1 and 2 ranks;
 - byte-for-byte agreement after a 2-rank restart from merged output;
-- the wind mass growth against 4π r_w² ρ_w v_w, within 2 %.
+- the wind mass growth against 4π r_w² ρ_w v_w, within 2 %;
+- the free-wind density on the axis against off-axis cells at the
+  same spherical radius, within 2.5 %.

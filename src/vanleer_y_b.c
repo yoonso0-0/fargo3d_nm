@@ -5,6 +5,7 @@
 
 //<INCLUDES>
 #include "fargo3d.h"
+#include "vanleer_y.h"
 //<\INCLUDES>
 
 void VanLeerY_b_cpu(real dt, Field *Q, Field *Qs){
@@ -57,12 +58,22 @@ void VanLeerY_b_cpu(real dt, Field *Q, Field *Qs){
 //<#>
 	ll = l;
 	llym = lym;
+#if defined(CYLINDRICAL) && !defined(X)
+	real face = ymin(j);
+	real displacement = vy[ll] * dt;
+	int donor = displacement > 0.0 ? j-1 : j;
+	int donor_index = displacement > 0.0 ? llym : ll;
+	real center = CylindricalCentroid(ymin(donor), ymin(donor+1));
+	real swept_center = CylindricalCentroid(face - displacement, face);
+	qs[ll] = q[donor_index] + (swept_center - center) * slope[donor_index];
+#else
     	if(vy[ll]>0.)
 	  qs[ll] = q[llym] + 0.5 * (zone_size_y(j-1,k)
 				  -vy[ll]*dt)*slope[llym];
 	else
 	  qs[ll] = q[ll] - 0.5 * (zone_size_y(j,k)
 	  			  +vy[ll]*dt)*slope[ll];
+#endif
 //<\#>
 #ifdef X
       }
