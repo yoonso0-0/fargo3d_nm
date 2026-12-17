@@ -18,7 +18,9 @@ def write_case(work, patches=PATCHES, **overrides):
     with par.open("w") as out:
         for line in params.splitlines():
             key = line.split()[0] if line.strip() else ""
-            print(f"{key} {overrides[key]}" if key in overrides else line, file=out)
+            print(f"{key} {overrides.pop(key)}" if key in overrides else line, file=out)
+        for key, value in overrides.items():
+            print(f"{key} {value}", file=out)
         print("#GRIDINFO", *patches, sep="\n", file=out)
     return par
 
@@ -85,7 +87,9 @@ def check_wind_state(work, snapshot, ngrids):
     for g in range(ngrids):
         grid = Grid(work, g)
         rho, e, vy, vz = (grid.read(snapshot, f) for f in FIELDS)
-        assert np.all(np.isfinite(rho) & (rho > 0) & np.isfinite(e) & (e > 0))
+        assert np.all(np.isfinite(rho) & (rho > 0) & np.isfinite(e) & (e > 0)), (
+            f"{snapshot.name} grid {g} has invalid density or internal energy"
+        )
         assert np.all(np.isfinite(vy) & np.isfinite(vz))
         np.testing.assert_array_equal(vy[:, 0], 0.0)  # axis
         cell, yface, zface = masks(grid, rw)
@@ -146,6 +150,18 @@ def check_wind_mass(work):
         reference = np.median(oblique)
         print(f"  wind polar density bias (z sign {sign:+d}) {polar / reference - 1:+.2%}")
         np.testing.assert_allclose(polar, reference, rtol=0.025)
+
+
+def check_light_wind(work):
+    # A fast, light wind near a refinement corner. The old staggered
+    # iteration spread ghost NaNs to active faces before t = 0.15.
+    par = write_case(work, GM=3.75,
+                     WindDensity=0.00009521135, WindSpeed=94.5265457802, WindMach=5.0,
+                     Ny=30, Ymax=6.0, Nz=60, Zmin=-6.0, Zmax=6.0,
+                     CFL=0.3, DT=0.005, Ntot=40, Ninterm=10)
+    evolve(par, ranks=1)
+    for n in range(5):
+        check_wind_state(work, work / f"output{n:05d}", 3)
 
 
 def check_restriction(work, snapshot, ambient_density):
@@ -236,3 +252,5 @@ if __name__ == "__main__":
         print("Wind state, restriction, 1 vs 2 ranks and restart passed.")
         check_wind_mass(root / "mass")
         print("Wind mass injection and polar density checks passed.")
+        check_light_wind(root / "light_wind")
+        print("Light-wind refinement-corner regression passed.")

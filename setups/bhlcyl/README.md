@@ -108,8 +108,9 @@ the same resolution.
 
 `-DSTAGGERED_VY` works only in CPU builds without X. A GPU=1 build
 stops with an error while it is set; remove it from bhlcyl.opt to get
-the stock scheme. Fluxes of Vy momentum are not corrected where the R
-edge of a nested patch meets coarser cells.
+the stock scheme. The staggered sweep holds the input velocities on radial
+ghost faces outside the patch fixed during its slope iterations. Fluxes of
+Vy momentum are not corrected where the R edge meets coarser cells.
 
 ## Nested meshes
 
@@ -167,7 +168,8 @@ repository root. It checks the following:
 - byte-for-byte agreement after a 2-rank restart from merged output;
 - the wind mass growth against 4π r_w² ρ_w v_w, within 2 %;
 - the free-wind density on the axis against off-axis cells at the
-  same spherical radius, within 2.5 %.
+  same spherical radius, within 2.5 %;
+- finite evolved fields in a fast, light wind at a refinement corner.
 
 `python test_suite/bhlcyl_axis.py` runs the free wind on a uniform
 mesh and checks Vy on the first six R faces off the axis against the

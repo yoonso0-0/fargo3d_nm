@@ -30,8 +30,10 @@
 
    The faces' new velocities are then written back into Mmy/Mpy using
    the swept densities, so the final NewVelocity_y returns them as they
-   are. The axis face and faces without neighbours on both sides keep
-   the velocity they had before the sweep.
+   are. The staggered solve updates the radial faces from one patch edge
+   to the other. It holds the outer ghost faces at Vy_temp so the slope
+   iteration cannot spread invalid ghost momenta into the active mesh.
+   The axis face is set by the BC.
 
    The Z sweep (which runs before this one) still advects Mmy/Mpy as in
    the stock code, and the velocity before this sweep is rebuilt from
@@ -104,6 +106,7 @@ void StaggeredVy_a(real dt) {
   real *mpy = Mpy->field_cpu;
   real *mmy = Mmy->field_cpu;
   int ny = Ny+2*NGHY, nz = Nz+2*NGHZ;
+  int first_face = NGHY, last_face = NGHY+Ny;
   long pitch = Pitch_cpu, stride = Stride_cpu;
   long need = stride*nz + 16;
   if (need > bufsize) {
@@ -112,56 +115,50 @@ void StaggeredVy_a(real dt) {
   }
   real *vnew = buf;
 
-  real vf[ny], sl[ny], Fm[ny], Fcm[ny], Gm[ny], rn[ny];
+  real vf[ny], sl[ny], Fm[ny], Gm[ny], rn[ny];
   real vn[ny], sn[ny], Pn[ny], Mn[ny], Dn[ny];
   int upd[ny];
   for (int k = 0; k < nz; k++) {
     long row = k*stride;
-    /* Face velocities before the sweep, rebuilt from the half momenta. */
+    /* Rebuild active face velocities from the Z-swept half momenta. */
     for (int j = 0; j < ny; j++) {
       long l0 = row + j*pitch;
-      if (j == 0) {
-        vf[j] = rho[l0] != 0.0 ? mmy[l0]/rho[l0] : 0.0;
+      if (j < first_face || j > last_face) {
+        vf[j] = vt[l0];
       } else {
         long lm = l0 - pitch;
         real m = rho[lm] + rho[l0];
         vf[j] = (m != 0.0) ? (mpy[lm] + mmy[l0])/m : 0.0;
       }
-    }
-    for (int j = 0; j < ny; j++) {
+      vn[j] = vf[j];
       sl[j] = 0.0;
-      if (j > 0 && j < ny-1)
-        sl[j] = limited((vf[j]-vf[j-1])/(ymin(j)-ymin(j-1)),
-                       (vf[j+1]-vf[j])/(ymin(j+1)-ymin(j)));
     }
-    /* Mass through face j (Fm[0] unused). */
-    Fm[0] = 0.0;
-    for (int j = 1; j < ny; j++) {
+    for (int j = first_face; j <= last_face; j++) {
+      sl[j] = limited((vf[j]-vf[j-1])/(ymin(j)-ymin(j-1)),
+                      (vf[j+1]-vf[j])/(ymin(j+1)-ymin(j)));
+    }
+    /* Each boundary face needs the fluxes of both adjacent cells. */
+    for (int j = first_face-1; j <= last_face+1; j++) {
       long l0 = row + j*pitch;
       Fm[j] = vt[l0]*rs[l0]*SurfY(j,k)*dt;
     }
-    /* Mass and momentum through the centre of cell j, j = 1..ny-2. */
-    for (int j = 1; j < ny-1; j++) {
+    /* Momentum through each cell centre and density after the sweep. */
+    for (int j = first_face-1; j <= last_face; j++) {
+      long l0 = row + j*pitch;
       real hL = meas(ymin(j), ymed(j)), hR = meas(ymed(j), ymin(j+1));
       real a = hR/(hL+hR), b = hL/(hL+hR);
-      Fcm[j] = a*Fm[j] + b*Fm[j+1];
+      real mass = a*Fm[j] + b*Fm[j+1];
       real uc = 0.5*(vf[j] + vf[j+1]);
       real xd = ymed(j) - 0.5*uc*dt;
-      int up = (Fcm[j] > 0.0) ? j : j+1;
+      int up = (mass > 0.0) ? j : j+1;
       real vs = vf[up] + sl[up]*(xd - ymin(up));
-      Gm[j] = Fcm[j]*vs;
-    }
-    /* Densities after the sweep, from the same uncorrected fluxes. */
-    for (int j = 1; j < ny-1; j++) {
-      long l0 = row + j*pitch;
+      Gm[j] = mass*vs;
       rn[j] = rho[l0] - (Fm[j+1] - Fm[j])*InvVol(j,k);
     }
     /* New face momentum P, mass Mn and first-moment weight Dn. */
-    for (int j = 0; j < ny; j++) {
+    for (int j = first_face; j <= last_face; j++) {
       long l0 = row + j*pitch;
-      vn[j] = vf[j];
       upd[j] = 0;
-      if (j < 2 || j > ny-2) continue;
       if (ymin(j) <= 0.0) continue;  /* axis face (and below): set by the BC */
       long lm = l0 - pitch;
       real fac_m = Vol(j-1,k)/meas(ymin(j-1), ymin(j));
@@ -182,10 +179,10 @@ void StaggeredVy_a(real dt) {
     }
     /* The slope in P = M v + s D is the new one: iterate. */
     for (int it = 0; it < NSTAGITER; it++) {
-      for (int j = 1; j < ny-1; j++)
+      for (int j = first_face; j <= last_face; j++)
         sn[j] = limited((vn[j]-vn[j-1])/(ymin(j)-ymin(j-1)),
                         (vn[j+1]-vn[j])/(ymin(j+1)-ymin(j)));
-      for (int j = 1; j < ny-1; j++)
+      for (int j = first_face; j <= last_face; j++)
         if (upd[j]) vn[j] = (Pn[j] - sn[j]*Dn[j])/Mn[j];
     }
     for (int j = 0; j < ny; j++) vnew[row + j*pitch] = vn[j];
