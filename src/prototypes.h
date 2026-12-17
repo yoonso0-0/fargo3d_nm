@@ -121,6 +121,7 @@ ex void SetupHook1_cpu (void);
 ex void Fill_GhostsX_cpu(void);
 ex void Fill_GhostsX_erad_cpu(void);
 ex void boundaries(void);
+ex void WindMask(void);
 ex void NonReflectingBC (Field *);
 ex void CheckMuteY_cpu(void);
 ex void CheckMuteZ_cpu(void);

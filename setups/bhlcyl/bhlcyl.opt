@@ -1,0 +1,21 @@
+# BEGIN
+# Axisymmetric (R,z) wind from a central mass in an axial stream.
+# No azimuthal dimension: the build has only Y = R and Z = z.
+# END
+FLUIDS := 0
+NFLUIDS = 1
+FARGO_OPT += -DNFLUIDS=${NFLUIDS} -DY -DZ
+FARGO_OPT += -DCYLINDRICAL -DADIABATIC -DPOTENTIAL -DSTANDARD -DSUBSTEP2
+COMM = INTERNAL
+FARGO_OPT += -DREAPPLY_PHYSICAL_BC
+# Central point mass GM from the .par file
+FARGO_OPT += -DCENTRAL_GM=GM
+# Overwrite r < WindRadius with the wind state at every boundary update
+FARGO_OPT += -DWIND_MASK
+
+# CUDA block shape, required by every GPU=1 build. Untested for this setup.
+ifeq (${GPU}, 1)
+FARGO_OPT += -DBLOCK_X=1
+FARGO_OPT += -DBLOCK_Y=32
+FARGO_OPT += -DBLOCK_Z=4
+endif

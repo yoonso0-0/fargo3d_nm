@@ -26,5 +26,9 @@ void boundaries() {
       boundary_xmax[Current_Fluid]();
 #endif
   }
+#ifdef WIND_MASK
+  // The central wind overrides everything inside r < WINDRADIUS.
+  WindMask();
+#endif
 }
 

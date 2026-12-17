@@ -1,0 +1,35 @@
+# This file replaces std/boundaries.txt for this setup (the build looks
+# here first), so the axis conditions are repeated below.
+# Staggered fields need Staggered templates on their own axis and
+# Centered templates on the other: Vy is staggered in R, Vz in z.
+
+# Axis R = 0: scalars and Vz are even, Vy is odd.
+SYMMETRIC:
+    Centered: |a|a|
+    Staggered: |a|a|a|
+ANTISYMMETRIC:
+    Staggered: |-a|0.0|a|
+
+# Upstream (z = Zmin) and outer (R = Ymax): the ambient stream.
+STREAM_RHO:
+    Centered: |'ambientdensity'|active|
+STREAM_E:
+    Centered: |'ambientdensity'*'ambientsoundspeed'*'ambientsoundspeed'/('gamma'*('gamma'-1.0))|active|
+STREAM_VZ:
+    Staggered: |'ambientspeed'|'ambientspeed'|active|
+STREAM_VZ_C:
+    Centered: |'ambientspeed'|active|
+ZERO_S:
+    Staggered: |0.0|0.0|active|
+ZERO_C:
+    Centered: |0.0|active|
+
+# Downstream (z = Zmax): copy the last active cell, outflow only.
+OUTFLOW_RHO:
+    Centered: |density[i+j*pitch+(nz+nghz-1)*stride]|active|
+OUTFLOW_E:
+    Centered: |energy[i+j*pitch+(nz+nghz-1)*stride]|active|
+OUTFLOW_VY:
+    Centered: |vy[i+j*pitch+(nz+nghz-1)*stride]|active|
+OUTFLOW_VZ:
+    Staggered: |fmax(0.0,vz[i+j*pitch+(nz+nghz-1)*stride])|fmax(0.0,vz[i+j*pitch+(nz+nghz-1)*stride])|active|

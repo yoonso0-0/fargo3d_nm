@@ -392,7 +392,7 @@ MAINOBJ  = LowTasks.o psys.o main.o param.o var.o usage.o   	    \
 	   checkmute_z.o mon_reynolds.o mon_maxwell.o           \
 	   mon_bxflux.o hidden.o                                        \
 	   postrestarthook.o change_arch.o select_device.o	\
-	   redefoptions.o setuphook1.o				\
+	   redefoptions.o setuphook1.o wind_mask.o			\
            fill_ghostsx.o cfl_fluids_min.o colrate.o 		\
 	   collisions.o resetfield.o totaldens.o		\
 	   floor.o ShearingPeriodicBC.o summary.o		\

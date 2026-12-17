@@ -1,0 +1,20 @@
+Density:
+    Ymin: SYMMETRIC
+    Ymax: STREAM_RHO
+    Zmin: STREAM_RHO
+    Zmax: OUTFLOW_RHO
+Energy:
+    Ymin: SYMMETRIC
+    Ymax: STREAM_E
+    Zmin: STREAM_E
+    Zmax: OUTFLOW_E
+Vy:
+    Ymin: ANTISYMMETRIC
+    Ymax: ZERO_S
+    Zmin: ZERO_C
+    Zmax: OUTFLOW_VY
+Vz:
+    Ymin: SYMMETRIC
+    Ymax: STREAM_VZ_C
+    Zmin: STREAM_VZ
+    Zmax: OUTFLOW_VZ

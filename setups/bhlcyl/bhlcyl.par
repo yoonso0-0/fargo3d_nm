@@ -1,0 +1,85 @@
+Setup               bhlcyl
+
+# =====================================================================
+#  bhlcyl: axisymmetric wind from a central mass in a uniform stream,
+#  on a 2D (R, z) cylindrical mesh with no azimuthal cells.
+# ---------------------------------------------------------------------
+#  Code units. Sound speeds are adiabatic: c^2 = Gamma P / rho.
+#  Write every real value with a decimal point (1.0, 1.0e-3), or the
+#  build treats it as an integer or a string.
+#  Put comments on their own line, starting with '#'.
+# =====================================================================
+
+# --- Central mass ----------------------------------------------------
+GM                  1.0
+
+# --- Wind: every cell with sqrt(R^2+z^2) < WindRadius is overwritten
+#  rho = WindDensity (WindRadius/r)^2, v = WindSpeed r_hat,
+#  sound speed WindSpeed/WindMach.
+#  WindMach = sqrt(240): wind sound speed 0.129
+WindRadius          1.0
+WindDensity         1.0
+WindSpeed           2.0
+WindMach            15.491933384829668
+
+# --- Ambient stream (enters at z = Zmin, flows along +z) -------------
+#  Mach 2, accretion radius 2 GM / AmbientSpeed^2 = 2
+AmbientDensity      1.0
+AmbientSpeed        1.0
+AmbientSoundSpeed   0.5
+
+# --- Gas -------------------------------------------------------------
+Gamma               1.6666666666666667
+
+# --- Frame: inertial, centred on the mass ----------------------------
+Frame               fixed
+OmegaFrame          0.0
+IndirectTerm        No
+
+# --- Planet and disk options: inert in this setup --------------------
+#  zero.cfg holds one massless planet, so it adds no gravity.
+PlanetConfig        planets/zero.cfg
+ThicknessSmoothing  0.01
+FixedLuminosity     Yes
+Efficiency          0.0
+Disk                No
+
+# --- Base mesh (CYLINDRICAL, built with -DY -DZ: Y = R, Z = z) -------
+#  There is no X dimension. Nx must stay 1; Xmin and Xmax are unused.
+Nx                  1
+Xmin                0.0
+Xmax                6.283185307179586
+PeriodicX           Yes
+
+#  R: from the axis, dR = 0.125
+Ny                  64
+Ymin                0.0
+Ymax                8.0
+
+#  z: dz = 0.125
+Nz                  128
+Zmin                -8.0
+Zmax                8.0
+
+# --- Output ----------------------------------------------------------
+#  Snapshot every Ninterm*DT = 0.1; run ends at Ntot*DT = 0.2.
+Ntot                4
+Ninterm             2
+DT                  0.05
+OutputDir           @outputs/bhlcyl
+
+# --- Static nested meshes (keep this block last) ---------------------
+#  One patch per line, only the two dimensions that exist:
+#    Rmin  zmin    Rmax  zmax    level
+#  Level n halves dR and dz relative to level n-1 and takes two
+#  time steps per parent step. A level-n patch must lie inside level
+#  n-1 with at least 5 parent cells to spare (patches may touch the
+#  axis R = 0), and its edges snap outward to parent cells. The grids
+#  actually built are listed in <OutputDir>/nested_meshes.txt.
+#  Below the #GRIDINFO line, comments must start with '#' in column 1.
+#
+#  Level 1: R < 3, |z| < 3 (dR = dz = 0.0625).
+#  Level 2: R < 1.5, |z| < 1.5 (dR = dz = 0.03125).
+#GRIDINFO
+0.0   -3.0    3.0   3.0    1
+0.0   -1.5    1.5   1.5    2
