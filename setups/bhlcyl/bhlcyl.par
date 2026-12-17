@@ -14,7 +14,7 @@ Setup               bhlcyl
 GM                  1.0
 
 # --- Wind: every cell with sqrt(R^2+z^2) < WindRadius is overwritten
-#  rho = WindDensity (WindRadius/r)^2, v = WindSpeed r_hat,
+#  rho = WindDensity throughout the mask, v = WindSpeed r_hat,
 #  sound speed WindSpeed/WindMach.
 #  WindMach = sqrt(240): wind sound speed 0.129
 WindRadius          1.0

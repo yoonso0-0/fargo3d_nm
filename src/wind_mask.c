@@ -3,9 +3,9 @@
 /* Central wind source for the bhlcyl setup (-DWIND_MASK).
 
    Cells whose centre lies at spherical radius r = sqrt(R^2+z^2) <
-   WINDRADIUS take the steady constant-speed wind state
+   WINDRADIUS take the prescribed wind state
 
-     rho = WINDDENSITY (WINDRADIUS/r)^2,   v = WINDSPEED r_hat,
+     rho = WINDDENSITY,   v = WINDSPEED r_hat,
      c   = WINDSPEED/WINDMACH (adiabatic, c^2 = GAMMA P/rho).
 
    Every face of a masked cell gets the radial wind velocity evaluated
@@ -54,7 +54,7 @@ void WindMask() {
       int inside_ym = (j > 0) && (ymed(j-1)*ymed(j-1) + z*z < r_w2);
       int inside_zm = (k > 0) && (R*R + zmed(k-1)*zmed(k-1) < r_w2);
       if (inside) {
-        density[l] = WINDDENSITY*r_w2/r2;
+        density[l] = WINDDENSITY;
         energy[l] = density[l]*e_per_rho;
       }
       if (inside || inside_ym) {

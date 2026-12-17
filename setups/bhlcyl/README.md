@@ -23,7 +23,7 @@ along +z. A point mass GM sits at the origin.
 | --- | --- |
 | GM | Gravitational parameter of the point mass at the origin |
 | WindRadius | Radius r_w of the wind region, r = sqrt(R² + z²) |
-| WindDensity | Wind density at r = r_w |
+| WindDensity | Uniform wind density inside r_w |
 | WindSpeed | Radial wind speed v_w |
 | WindMach | WindSpeed divided by the wind sound speed |
 | AmbientDensity | Density of the incoming stream |
@@ -38,10 +38,10 @@ Otherwise the build declares it as an integer or a string.
 ## Wind region
 
 `-DWIND_MASK` (src/wind_mask.c) overwrites every cell whose centre
-has r < WindRadius with the steady constant-speed wind
+has r < WindRadius with the prescribed wind state
 
-    ρ = WindDensity (WindRadius/r)²,   v = WindSpeed r̂,
-    c = WindSpeed/WindMach,            P = ρ c²/Gamma.
+    ρ = WindDensity,         v = WindSpeed r̂,
+    c = WindSpeed/WindMach,  P = ρ c²/Gamma.
 
 Every face of such a cell receives the radial wind velocity at the
 face centre, so all flow out of the region is prescribed. Gas that
@@ -52,12 +52,12 @@ source step and transport, and after the final source half-step, on
 every patch of every level. The first ghost fill comes before
 output 0, so every snapshot shows the wind state inside r_w.
 
-The wind mass loss rate is 4π WindRadius² WindDensity WindSpeed.
+The nominal wind mass loss rate at the mask surface is
+4π WindRadius² WindDensity WindSpeed.
 The boundary of the region is a staircase of cells, so resolve
 r_w with several cells on the finest level that covers it. In the
 default nesting the finest level has 32 cells per r_w.
-The density inside the region grows as r⁻² towards the origin. Leave
-those cells out when you sum mass or plot the flow.
+Exclude masked cells when measuring the mass of the evolved flow.
 
 ## Boundaries
 
@@ -75,7 +75,8 @@ the R sweep (src/vanleer_y_a.c, src/vanleer_y_b.c) places each cell's
 value at its volume centroid in R, not at its midpoint. The two differ
 most next to the axis: the centroid of the first cell is at 2/3 of its
 width. Slopes use the Mignone (2014) limiter for unequal centroid
-spacing. In a free wind with no gravity and no stream, the density in
+spacing. In a free-wind benchmark with the original inverse-square mask,
+no gravity and no stream, the density in
 the first cells off the axis exceeds the density at the same spherical
 radius farther out by 4.1 % with the midpoint reconstruction, and by
 2.1 % with the centroid one.
@@ -98,7 +99,7 @@ centred on the R faces, from one cell centre to the next.
 - The result goes back into the stock half momenta, so the z sweep,
   the pressure step and nested-mesh synchronisation are unchanged.
 
-In the fast free wind of test_suite/bhlcyl_axis.py, the error in Vy on
+In the original inverse-square mask benchmark, the error in Vy on
 the first R face off the axis is −13 % with the stock scheme, −6.4 %
 with centroid reconstruction alone, and +0.1 % with both. The axis
 density bias above falls to −0.03 % with both. With both, the BHL bow

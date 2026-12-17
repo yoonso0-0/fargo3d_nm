@@ -81,6 +81,7 @@ def check_wind_state(work, snapshot, ngrids):
          if k.startswith(("Wind", "Gamma"))}
     rw, rho_w, v_w = p["WindRadius"], p["WindDensity"], p["WindSpeed"]
     c2 = (v_w / p["WindMach"])**2
+    e_w = rho_w * c2 / (p["Gamma"] * (p["Gamma"] - 1))
     for g in range(ngrids):
         grid = Grid(work, g)
         rho, e, vy, vz = (grid.read(snapshot, f) for f in FIELDS)
@@ -89,12 +90,9 @@ def check_wind_state(work, snapshot, ngrids):
         np.testing.assert_array_equal(vy[:, 0], 0.0)  # axis
         cell, yface, zface = masks(grid, rw)
         assert cell.any(), f"grid {g} has no masked cells"
+        np.testing.assert_array_equal(rho[cell], rho_w)
+        np.testing.assert_allclose(e[cell], e_w, rtol=1e-14)
         Rc, zc = grid.centres()
-        r2 = np.add.outer(zc**2, Rc**2)
-        expected = rho_w * rw**2 / r2
-        np.testing.assert_allclose(rho[cell], expected[cell], rtol=1e-14)
-        np.testing.assert_allclose(e[cell], (expected * c2 / (p["Gamma"] * (p["Gamma"] - 1)))[cell],
-                                   rtol=1e-14)
         R, Z = np.meshgrid(grid.R[:-1], zc)
         np.testing.assert_allclose(vy[yface], (v_w * R / np.hypot(R, Z))[yface], rtol=1e-14, atol=1e-15)
         R, Z = np.meshgrid(Rc, grid.z[:-1])
