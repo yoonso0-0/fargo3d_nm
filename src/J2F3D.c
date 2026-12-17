@@ -289,17 +289,21 @@ void SelectGrid(tGrid_CPU *grid)
     else
       jstride[2] = 0;
       
-    Ncpu_x = grid->Parent->Ncpus[1];
-    Ncpu_y = grid->Parent->Ncpus[2];
+    // FARGO3D's names refer to physical Y and Z, but the J arrays use
+    // storage slots. Without X, Y and Z occupy slots 0 and 1, not 1 and 2.
+    long *ncpus = grid->Parent->Ncpus;
+    long cpustride[3] = {1, ncpus[0], ncpus[0] * ncpus[1]};
+    Ncpu_x = ncpus[_Y_];
+    Ncpu_y = ncpus[_Z_];
 
-    Y0 = grid->pcorner_min[1];
-    Z0 = grid->pcorner_min[2];
+    Y0 = grid->pcorner_min[_Y_];
+    Z0 = grid->pcorner_min[_Z_];
 
-    y0cell = grid->pcorner_min[1];
-    z0cell = grid->pcorner_min[2];
+    y0cell = Y0;
+    z0cell = Z0;
 
-    J = grid->cpu % Ncpu_x;
-    K = grid->cpu / Ncpu_x;
+    J = (grid->cpu / cpustride[_Y_]) % Ncpu_x;
+    K = (grid->cpu / cpustride[_Z_]) % Ncpu_y;
 }
 
 void AdaptFieldsFromJ(tGrid_CPU *grid)

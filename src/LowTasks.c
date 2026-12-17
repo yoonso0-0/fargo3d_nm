@@ -1189,7 +1189,8 @@ void OutputSpace()
   for (tGrid *grid = GridList; grid != NULL; grid = grid->next) {
     for (int dim = 0; dim < 3; dim++) {
       char path[MAXLINELENGTH];
-      sprintf(path, "%sdomain_%ld_%c.dat", OUTPUTDIR, grid->number, "xyz"[dim]);
+      // Name the file by physical dimension; dim is a storage slot.
+      sprintf(path, "%sdomain_%ld_%c.dat", OUTPUTDIR, grid->number, "xyz"[InvCoordNb[dim]]);
       FILE *domain = fopen(path, "w");
       if (!domain)
         prs_error("Cannot write grid coordinates");

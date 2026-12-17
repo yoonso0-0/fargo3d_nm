@@ -345,7 +345,8 @@ real Lum[NFLUIDS][100];
 
 //Nested Meshes variables
 char CoordNames[9][80] = {"X", "Y", "Z", "Radius", "Azimuth", "Z", "Radius", "Azimuth", "Co-latitude"};
-char SCoordNames[9][80]= {"X", "Y", "Z", "Rad", "Phi", "Z", "Rad", "Phi", "Theta"};
+// Indexed by FARGO3D dimension (X, Y, Z) for each CoordType.
+char SCoordNames[9][80]= {"X", "Y", "Z", "Phi", "R", "Z", "Phi", "R", "Theta"};
 char OutputDir[MAXLINELENGTH];
 char SubPatchInfo[MAXLINELENGTH];
 int NDIM;

@@ -447,20 +447,22 @@ void ExecCommDownMeanVar(long lev, long nvar, int *fieldtype)
 								// Average cell densities by volume and normal velocities
 								// by coincident face area. Momentum fluxes are refluxed separately.
 								real sum = 0.0, weights = 0.0;
+								// Storage slots follow the compacted dimension order, so the
+								// physical X, Y, Z slots are _X_, _Y_, _Z_ (0, 1, 2 only in 3D).
 								for (iid[2] = 0; iid[2] <= Refine[2] * centered[le][2]; iid[2]++)
 								{
-									long fk = is[2] + iid[2];
 									for (iid[1] = 0; iid[1] <= Refine[1] * centered[le][1]; iid[1]++)
 									{
-										long fj = is[1] + iid[1];
-										real weight;
-										// Normal metric factors cancel, even at a zero-area pole.
-										if (!centered[le][0]) weight = ds->Sxj[fj] * ds->Sxk[fk];
-										else if (!centered[le][1]) weight = ds->Syk[fk];
-										else if (!centered[le][2]) weight = ds->Szj[fj];
-										else weight = ds->Syk[fk] / ds->InvVj[fj];
 										for (iid[0] = 0; iid[0] <= Refine[0] * centered[le][0]; iid[0]++)
 										{
+											long fj = is[_Y_] + iid[_Y_];
+											long fk = is[_Z_] + iid[_Z_];
+											real weight;
+											// Normal metric factors cancel, even at a zero-area pole.
+											if (!centered[le][_X_]) weight = ds->Sxj[fj] * ds->Sxk[fk];
+											else if (!centered[le][_Y_]) weight = ds->Syk[fk];
+											else if (!centered[le][_Z_]) weight = ds->Szj[fj];
+											else weight = ds->Syk[fk] / ds->InvVj[fj];
 											long m = ms + iid[0] * strides[0] + iid[1] * strides[1] + iid[2] * strides[2];
 											sum += weight * source[le][m];
 											weights += weight;

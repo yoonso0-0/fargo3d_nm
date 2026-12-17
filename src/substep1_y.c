@@ -185,11 +185,15 @@ void SubStep1_y_cpu (real dt) {
 #endif //ENDIF CARTESIAN
 	  
 #ifdef CYLINDRICAL
+#ifdef X
 	vphi = .25*(vx_half[ll] + vx_half[llxp] + vx_half[llym] + vx_half[llxp-pitch]);
 	vphi += ymin(j)*OMEGAFRAME;
+#endif
  	vy_temp[ll] = vy[ll] -
 	  dtOVERrhom*(p[ll]-p[llym])/(ymed(j)-ymed(j-1));
-	vy_temp[ll] += vphi*vphi/ymin(j)*dt;
+#ifdef X
+	if (ymin(j) != 0.0) vy_temp[ll] += vphi*vphi/ymin(j)*dt;
+#endif
 	vy_temp[ll] /= (1.+VERTICALDAMPING*dt);
 	
 #ifdef MHD

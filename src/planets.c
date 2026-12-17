@@ -41,7 +41,9 @@ Force ComputeForce(real x, real y, real z,
       ComputeVmed (Total_Density);
       ChangeFrame (-1, Total_Density, VxMed);
       #endif
+#ifdef X  /* force kernel uses Vx_temp etc. as scratch; absent without X */
       FARGO_SAFE(_ComputeForce(x, y, z, rsmoothing, mass));
+#endif
       #ifdef BM08
       ChangeFrame (+1, Total_Density, VxMed);
       #endif
