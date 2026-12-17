@@ -22,7 +22,7 @@ void copy_field_gpu(Field *Dst, Field *Src) {
   Input_GPU(Src, __LINE__, __FILE__);
   Output_GPU(Dst, __LINE__, __FILE__);
   
-  if (Nx+2*NGHX == 1) { //Actually we need something like check mute in x direction also
+  if (GPU_YZ_LAYOUT) { //Actually we need something like check mute in x direction also
     pitch = Stride_gpu * sizeof(real);
     width = (Ny+2*NGHY)*sizeof(real);
     height = Nz+2*NGHZ;

@@ -289,6 +289,27 @@ CUDAINC_STELLAR =
 CUDALIB_STELLAR = -lcuda -lcudart
 CXX_STELLAR     = g++
 CXXPARA_STELLAR = mpicc++
+#---------------------------------------------------------------------
+#STELLAR-AI PLATFORM AT PRINCETON (8x NVIDIA B200 per node, sm_100)
+#FARGO_ARCH must be set to STELLARAI. Needs the modules listed in
+#cluster/env.sh (CUDA 13.x + CUDA-aware OpenMPI 5) and CUDA=$CUDA_HOME.
+#CUDA-aware MPI builds (MPICUDA=1) must be launched with mpirun, which
+#sets OMPI_COMM_WORLD_LOCAL_RANK (used to pick one GPU per rank).
+CC_STELLARAI      = gcc
+SEQOPT_STELLARAI  = -O3
+PARAOPT_STELLARAI = ${SEQOPT_STELLARAI}
+PARACC_STELLARAI  = mpicc
+LIBS_STELLARAI    = -lm
+ENVRANK_STELLARAI = OMPI_COMM_WORLD_LOCAL_RANK
+INC_STELLARAI     =
+NVCC_STELLARAI    = nvcc
+CUDAOPT_STELLARAI = -O3 -w -arch=sm_100
+PARAINC_STELLARAI =
+PARALIB_STELLARAI =
+CUDAINC_STELLARAI = -I${CUDA}/include/
+CUDALIB_STELLARAI = -L${CUDA}/lib64/ -lcudart -lstdc++
+CXX_STELLARAI     = g++
+CXXPARA_STELLARAI = mpicxx
 #--------------Architecture independent names-------------------------
 CC	 = ${CC_${FARGO_ARCH}}
 SEQOPT   = ${SEQOPT_${FARGO_ARCH}}

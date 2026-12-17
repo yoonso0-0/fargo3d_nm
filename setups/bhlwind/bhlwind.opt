@@ -9,3 +9,11 @@ COMM = INTERNAL
 FARGO_OPT += -DREAPPLY_PHYSICAL_BC
 # Central point mass GM from the .par file
 FARGO_OPT += -DCENTRAL_GM=GM
+
+# CUDA block shape, required by every GPU=1 build. Nx = 1 (and NOGHOSTX), so
+# there is no thread parallelism in x: one thread wide in x, a warp along y.
+ifeq (${GPU}, 1)
+FARGO_OPT += -DBLOCK_X=1
+FARGO_OPT += -DBLOCK_Y=32
+FARGO_OPT += -DBLOCK_Z=4
+endif

@@ -34,7 +34,12 @@ void SubsDef (target, def)
     }
     snprintf (new_target,MAXLINELENGTH/2-1,"%s",def);
     strncat (new_target,follow,MAXLINELENGTH/2-1);
-    strncpy (target, new_target, MAXLINELENGTH-1);
+    /* target is a STRING parameter (OUTPUTDIR), declared char[512] by
+       scripts/param.py. Copying MAXLINELENGTH-1 bytes overflowed it, and
+       strncpy's zero padding then wiped the neighbouring globals
+       (NX, NY, NZ, NTOT, GM, GAMMA, FUNCARCHFILE, ...). */
+    strncpy (target, new_target, 511);
+    target[511] = '\0';
   }
   masterprint ("The output directory is %s\n", target);
 }

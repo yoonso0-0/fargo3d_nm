@@ -195,7 +195,7 @@ Field *CreateField(char *name, int type, boolean sx, boolean sy, boolean sz) {
   masterprint("Field %s has been created\n", name);
   //Now on the GPU
 #ifdef GPU
-  if (Nx+2*NGHX > 1 ) {
+  if (!GPU_YZ_LAYOUT) { /* must match the patch descriptor, see define.h */
     #ifndef NOPITCH
       cudaMallocPitch (&arr_gpu, &pitch, (Nx+2*NGHX)*sizeof(real), (Ny+2*NGHY)*(Nz+2*NGHZ));
     #else

@@ -92,7 +92,7 @@ extern "C" int DevMemcpyD2D(void *dst, void *src, size_t size) {
 }
 
 extern "C" int Dev2Dev3D(Field *fdst, Field *fsrc) {
-  if (Nx +2*NGHX== 1)
+  if (GPU_YZ_LAYOUT)
     return cudaMemcpy2D (fdst->field_gpu, Stride_gpu*sizeof(real), fsrc->field_gpu, Stride_gpu*sizeof(real),\
 			 (Ny+2*NGHY)*sizeof(real),Nz+2*NGHZ,cudaMemcpyDeviceToDevice);
   else
@@ -117,14 +117,14 @@ extern "C" int Host2Dev3D(Field *f) {
  #else
   int Ny = 1;
  #endif
- #ifdef Y
+ #ifdef Z
   int Nz = grid->ncell[di];
   di++;
  #else
   int Nz = 1;
  #endif
  
-  if (Nx +2*NGHX== 1)
+  if (GPU_YZ_LAYOUT)
     status = cudaMemcpy2D (f->field_gpu, grid->Stride_gpu*sizeof(real), f->field_cpu, (Ny+2*NGHY)*sizeof(real),(Ny+2*NGHY)*sizeof(real),Nz+2*NGHZ,cudaMemcpyHostToDevice);
   else
      status = cudaMemcpy2D (f->field_gpu, grid->Pitch_gpu*sizeof(real), f->field_cpu, (Nx+2*NGHX)*sizeof(real),(Nx+2*NGHX)*sizeof(real),(Ny+2*NGHY)*(Nz+2*NGHZ),cudaMemcpyHostToDevice);
@@ -149,13 +149,13 @@ extern "C" int Dev2Host3D(Field *f) {
  #else
   int Ny = 1;
  #endif
- #ifdef Y
+ #ifdef Z
   int Nz = grid->gncell[di];
   di++;
  #else
   int Nz = 1;
  #endif
-  if (Nx == 1)//I need to check this
+  if (GPU_YZ_LAYOUT) // Nx, Ny, Nz include the ghosts here
     status = cudaMemcpy2D (f->field_cpu, Ny*sizeof(real), f->field_gpu, grid->Stride_gpu*sizeof(real),\
     Ny*sizeof(real),Nz,cudaMemcpyDeviceToHost);
   else
@@ -226,7 +226,7 @@ extern "C" int JSHost2Dev3D(ScalarField *field) {
   int Nz = 1;
  #endif
  
-  if (Nx +2*NGHX== 1)
+  if (GPU_YZ_LAYOUT)
     status = cudaMemcpy2D (field->Field_gpu, grid->Stride_gpu*sizeof(real), field->Field, (Ny+2*NGHY)*sizeof(real),(Ny+2*NGHY)*sizeof(real),Nz+2*NGHZ,cudaMemcpyHostToDevice);
   else
      status = cudaMemcpy2D (field->Field_gpu, grid->Pitch_gpu*sizeof(real), field->Field, (Nx+2*NGHX)*sizeof(real),(Nx+2*NGHX)*sizeof(real),(Ny+2*NGHY)*(Nz+2*NGHZ),cudaMemcpyHostToDevice);
@@ -267,7 +267,7 @@ extern "C" int JSHost2Dev3D(ScalarField *field) {
  #else
   int Nz = 1;
  #endif
-   if (Nx+2*NGHX == 1)
+   if (GPU_YZ_LAYOUT)
      status = cudaMemcpy2D (field->Field, (Ny+2*NGHY)*sizeof(real), field->Field_gpu, grid->Stride_gpu*sizeof(real),\
         (Ny+2*NGHY)*sizeof(real),Nz+2*NGHZ,cudaMemcpyDeviceToHost);
    else
@@ -308,7 +308,7 @@ extern "C" int JSHost2Dev3D(ScalarField *field) {
   int Nz = 1;
  #endif
  
-  if (Nx +2*NGHX== 1)
+  if (GPU_YZ_LAYOUT)
     status = cudaMemcpy2D (field->Field_gpu[dim], grid->Stride_gpu*sizeof(real), field->Field[dim], (Ny+2*NGHY)*sizeof(real),(Ny+2*NGHY)*sizeof(real),Nz+2*NGHZ,cudaMemcpyHostToDevice);
   else
      status = cudaMemcpy2D (field->Field_gpu[dim], grid->Pitch_gpu*sizeof(real), field->Field[dim], (Nx+2*NGHX)*sizeof(real),(Nx+2*NGHX)*sizeof(real),(Ny+2*NGHY)*(Nz+2*NGHZ),cudaMemcpyHostToDevice);
@@ -349,7 +349,7 @@ extern "C" int JSHost2Dev3D(ScalarField *field) {
  #else
   int Nz = 1;
  #endif
-   if (Nx+2*NGHX == 1)
+   if (GPU_YZ_LAYOUT)
      status = cudaMemcpy2D (field->Field[dim], (Ny+2*NGHY)*sizeof(real), field->Field_gpu[dim], grid->Stride_gpu*sizeof(real),\
         (Ny+2*NGHY)*sizeof(real),Nz+2*NGHZ,cudaMemcpyDeviceToHost);
    else

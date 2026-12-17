@@ -693,3 +693,17 @@ a bug and obtain hints about its origin. */
 
 //#define CREATEFIELDALIAS(a,b,c) CreateFieldAlias (a,b,c)
 #define CREATEFIELDALIAS(a,b,c,d) CreateField (a,b,0,0,0,0,1)
+
+/* GPU memory layout of 3D fields. When X is compiled in, the patch
+   descriptors (J_create_fluid.c) give every field the pitched layout
+   l = i + j*Pitch_gpu + k*Stride_gpu, with Stride_gpu = Pitch_gpu*(Ny+2*NGHY).
+   That holds even if Nx+2*NGHX == 1 (2D setups built with -DX -DNOGHOSTX).
+   Only builds without X store fields y-contiguous (Pitch_gpu = 1,
+   Stride_gpu = row pitch in y). The allocation and copy routines must
+   follow the same rule. Testing Nx+2*NGHX == 1 instead made them overrun
+   the arrays and scramble the data of 2D runs built with -DX. */
+#ifdef X
+#define GPU_YZ_LAYOUT 0
+#else
+#define GPU_YZ_LAYOUT (Nx+2*NGHX == 1)
+#endif

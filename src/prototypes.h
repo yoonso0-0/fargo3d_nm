@@ -808,6 +808,16 @@ ex void ExecCommSameVar_gpu (int, int, int *);
 ex void ExecCommUpVar_gpu (int, int, int *);
 ex void UPLIL(tGrid_CPU *, int, int);
 ex void DOWNMEAN(tGrid_CPU *, int);
+/* Defined (extern "C") in the J_*_kernels.cu files. Without these
+   prototypes GCC >= 14 rejects the calls as implicit declarations. */
+ex void EXECUP(tGrid_CPU *, int);
+ex void EXECDOWN(tGrid_CPU *, int);
+ex void DOWNFLUX(tGrid_CPU *, int);
+ex void RESETFLUX(tGrid_CPU *, int);
+ex void OverWriteBoundaryFluxes_gpu(int);
+ex void Save_Face_Flux_X_gpu(void);
+ex void Save_Face_Flux_Y_gpu(void);
+ex void Save_Face_Flux_Z_gpu(void);
 ex void ExecCommDownMeanVar_gpu(int, int, int *);
 ex void ExecCommDownFlux_gpu (int); 
 ex void ExecComm_gpu (jCommunicator*, int, int, int, int *);

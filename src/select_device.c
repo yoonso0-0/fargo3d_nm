@@ -30,6 +30,15 @@ void SelectDevice(int myrank){
     device = DeviceManualSelection;
     if (myrank == 1) fprintf (stderr, "WARNING ! You have selected the device manually but your run is MPI\n");
   }
+#ifdef MPICUDA
+  /* main.c calls this after MPI_Init for CUDA-aware builds. Keep the GPU
+     that EarlyDeviceSelection() bound to this rank (by local rank) before
+     MPI_Init. Choosing again would put every rank on the same "best"
+     device. Do not reset the device either: CUDA-aware MPI has already
+     created resources in its context, and MPI_Finalize crashes on them. */
+  cudaGetDevice(&device);
+  ChooseDeviceForMe = NO;
+#endif
   if (ChooseDeviceForMe) {
     memset(&prop, 0, sizeof(struct cudaDeviceProp));
     prop.major = 2;
@@ -37,7 +46,9 @@ void SelectDevice(int myrank){
   }
   cudaGetDeviceProperties(&prop,device);
   cudaSetDevice(device);
+#ifndef MPICUDA
   cudaDeviceReset();
+#endif
   for (i = 0; i<strlen(prop.name); i++){ //Name to upper case
     prop.name[i] = (char)toupper(prop.name[i]);
   }
