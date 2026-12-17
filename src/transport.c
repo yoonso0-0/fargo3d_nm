@@ -123,8 +123,12 @@ void transport(real dt){
   TransportY(Mmx, Qs, dt);
 #endif
 #ifdef Y
+#ifdef STAGGERED_VY
+  StaggeredVy_a(dt);
+#else
   TransportY(Mpy, Qs, dt);
   TransportY(Mmy, Qs, dt);
+#endif
 #endif
 #ifdef Z
   TransportY(Mpz, Qs, dt);
@@ -137,6 +141,9 @@ void transport(real dt){
   TransportY(Tracer, Qs, dt);
 #endif
   TransportY(Density, DensStar, dt);
+#ifdef STAGGERED_VY
+  StaggeredVy_b();
+#endif
 #endif
 
 #ifdef X

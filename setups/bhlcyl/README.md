@@ -80,6 +80,36 @@ the first cells off the axis exceeds the density at the same spherical
 radius farther out by 4.1 % with the midpoint reconstruction, and by
 2.1 % with the centroid one.
 
+The stock code carries Vy as two half-cell momenta and moves both
+with the mean of the cell's two face mass fluxes. Next to the axis the
+mass flux through an R face grows as R², so that mean is twice the
+right flux in the first cell. The first faces off the axis then lose
+too much radial momentum, gas collects on the axis, and the BHL bow
+shock and contact form a spurious nose there.
+
+`-DSTAGGERED_VY` (src/stagvy.c, set in bhlcyl.opt) replaces the R
+sweep of the two half momenta. It updates Vy on control volumes
+centred on the R faces, from one cell centre to the next.
+
+- A cell's mass flux is split between its two halves in proportion to
+  their volumes.
+- The momentum includes the first moment of a limited linear Vy
+  profile, so a linear Vy is advected exactly.
+- The result goes back into the stock half momenta, so the z sweep,
+  the pressure step and nested-mesh synchronisation are unchanged.
+
+In the fast free wind of test_suite/bhlcyl_axis.py, the error in Vy on
+the first R face off the axis is −13 % with the stock scheme, −6.4 %
+with centroid reconstruction alone, and +0.1 % with both. The axis
+density bias above falls to −0.03 % with both. With both, the BHL bow
+shock and contact cross the axis flat, as in a 3D Cartesian run at
+the same resolution.
+
+`-DSTAGGERED_VY` works only in CPU builds without X. A GPU=1 build
+stops with an error while it is set; remove it from bhlcyl.opt to get
+the stock scheme. Fluxes of Vy momentum are not corrected where the R
+edge of a nested patch meets coarser cells.
+
 ## Nested meshes
 
 The GRIDINFO lines have only the two dimensions that exist:
@@ -121,7 +151,8 @@ volume = np.outer(np.diff(z), np.pi * np.diff(R**2))  # full 2π in azimuth
 
 The default parameters are illustrative. The default run ends at
 t = 0.2 and only tests startup. No tracer, accretion-rate diagnostic
-or GPU run is provided or tested for this setup.
+or GPU run is provided or tested for this setup. GPU builds also
+need `-DSTAGGERED_VY` removed (see above).
 
 ## Tests
 
@@ -136,3 +167,7 @@ repository root. It checks the following:
 - the wind mass growth against 4π r_w² ρ_w v_w, within 2 %;
 - the free-wind density on the axis against off-axis cells at the
   same spherical radius, within 2.5 %.
+
+`python test_suite/bhlcyl_axis.py` runs the free wind on a uniform
+mesh and checks Vy on the first six R faces off the axis against the
+exact wind velocity, within 1 %. The stock scheme fails it.

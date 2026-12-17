@@ -12,6 +12,10 @@ FARGO_OPT += -DREAPPLY_PHYSICAL_BC
 FARGO_OPT += -DCENTRAL_GM=GM
 # Overwrite r < WindRadius with the wind state at every boundary update
 FARGO_OPT += -DWIND_MASK
+# Transport Vy on face-centred volumes (src/stagvy.c). Removes the
+# spurious flow along the axis from the stock half-momentum scheme.
+# CPU only: a GPU=1 build stops with an error while this is set.
+FARGO_OPT += -DSTAGGERED_VY
 
 # CUDA block shape, required by every GPU=1 build. Untested for this setup.
 ifeq (${GPU}, 1)
